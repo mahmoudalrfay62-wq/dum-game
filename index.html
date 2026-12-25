@@ -427,7 +427,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
   .mapPill{font-size:11px;padding:6px 11px}
 
 
-/* ===== v106 hub ===== */
+/* ===== v107 hub ===== */
 /* ============================================================
    v100 — the hub: lobby, mode rotation, results, in-round hud
    every rule here is additive; nothing above it is touched
@@ -7105,7 +7105,7 @@ function micHookPeer(pc){
 
 
 
-/* ================= v106 hub ================= */
+/* ================= v107 hub ================= */
 /* ============================================================
    v100 — the arena kit
    everything the arena modes share: platforms, physics, camera, drawing.
@@ -8047,7 +8047,7 @@ function onMsg(m){
     HUB.feedPush('<b>'+esc(m.name||'لاعب')+'</b> خرج');
     paint();
   }else if(m.t==='pos'){
-    if(m.id && m.id!==NET2.id) NET2.ghosts[m.id]={x:+m.x||0,y:+m.y||0,z:+m.z||0,ry:+m.ry||0,t:performance.now()};
+    if(m.id && m.id!==NET2.id) NET2.ghosts[m.id]={x:+m.x||0,y:+m.y||0,z:+m.z||0,ry:+m.ry||0,t:performance.now(),name:(NET2.names&&NET2.names[m.id])||''};
   }else if(m.t==='mode'){
     /* 'hide' just means a round is running; the real mode comes in the marked chat frame */
   }else if(m.t==='start'){
@@ -8059,6 +8059,7 @@ function onMsg(m){
   }else if(m.t==='result'){
     if(m.winner) HUB.feedPush('كسب الروند: <b>'+esc(m.winner)+'</b>');
   }else if(m.t==='system'){
+    if(m.text && HUB.onMark && HUB.onMark(m.text)) return;
     if(m.text && m.text.indexOf('\u00a7mode:')>=0){
       var mid=m.text.slice(m.text.indexOf('\u00a7mode:')+6).trim();
       if(M.byId[mid]){ HUB.mode=mid; if(window.__hubPick) window.__hubPick(mid,false); }
@@ -8070,6 +8071,8 @@ function onMsg(m){
   }
 }
 function setRoster(list){
+  NET2.names=NET2.names||{};
+  for(var q=0;q<list.length;q++) NET2.names[list[q].id]=list[q].name;
   NET2.players=list.map(function(p){ return {id:p.id,name:p.name,host:!!p.host}; });
   /* build a body for every new player so a ghost is never a missing mesh */
   for(var i=0;i<list.length;i++){
@@ -8089,7 +8092,10 @@ HUB.netStart=function(){
      with a marker the client hides from the feed */
   try{ NET2.ws.send(JSON.stringify({t:'mode',mode:'hide'})); }catch(e){}
   try{ NET2.ws.send(JSON.stringify({t:'say',text:'\u00a7mode:'+HUB.mode})); }catch(e){}
+  try{ if(HUB.netExtraStart) HUB.netExtraStart(); }catch(e){}
   try{ NET2.ws.send(JSON.stringify({t:'start'})); }catch(e){}
+  /* the host's own screen has to start too: the server's start frame is for everybody else */
+  try{ if(HUB.state!=='round' && HUB.startRound) HUB.startRound(HUB.mode); }catch(e){}
   return true;
 };
 HUB.netAlive=function(){ return NET2.on && NET2.players.length>1; };
@@ -8120,6 +8126,10 @@ HUB.netResult=function(winner){
   try{ NET2.ws.send(JSON.stringify({t:'result',winner:winner||'',detail:''})); }catch(e){}
 };
 
+HUB.netGhosts=function(){ return NET2.on?NET2.ghosts:null; };
+HUB.netSay=function(txt){ try{ if(NET2.ws) NET2.ws.send(JSON.stringify({t:'say',text:txt})); }catch(e){} };
+HUB.netMe=function(){ return NET2.name||''; };
+HUB.netId=function(){ return NET2.id||''; };
 HUB.netConnect=connect; HUB.netHost=host; HUB.netLeave=leave; HUB.netPaint=paint;
 
 /* ---------- ui wiring ---------- */
@@ -8279,6 +8289,85 @@ M.add({
 })();
 
 
+/* ---- bombs.js ---- */
+/* mode: Bombs Fall — bombs drop, blow holes in the floor, and the floor is all you have. */
+(function(){
+var M=window.HUB_MODES, K=window.HUB_KIT; if(!M||!K) return;
+var T=3.0, N=8;
+
+M.add({
+  id:'bombs', ord:10, ar:'قنابل', en:'Bombs Fall', ic:'bomb', kind:'arena', play:true, team:false,
+  limit:85, hazard:'void', arena:12, sky:[0.16,0.10,0.10], fog:0.16,
+  desc:'قنابل بتنزل وتفجّر الأرضية. اتجنّب النار والخروم.',
+  build:function(A,ctx){
+    A.hazard='void';
+    A.tiles=[];
+    var half=(N-1)/2;
+    for(var gx=0;gx<N;gx++)for(var gz=0;gz<N;gz++){
+      var p=ctx.addPlat((gx-half)*T,(gz-half)*T,T+0.05,T+0.05,1.00,0.20,C((gx+gz)%2?'#b9b19c':'#a9a18c'));
+      p.gx=gx; p.gz=gz;
+      A.tiles.push(p);
+    }
+    A.bombs=[]; A.spawnT=1.4; A.booms=[];
+    var n=ctx.chars.length;
+    ctx.chars.forEach(function(c,i){
+      var a=i/n*TAU;
+      c.x=Math.cos(a)*3.6; c.z=Math.sin(a)*3.6; c.spawnY=1.02; c.ai={t:0,dx:0,dz:0};
+    });
+  },
+  tick:function(dt,ctx){
+    var A=ctx.A, cs=ctx.chars, i, c, j;
+    var alive=cs.filter(function(q){return !q.out;});
+    A.spawnT-=dt;
+    if(A.spawnT<=0 && alive.length){
+      A.spawnT=Math.max(0.45,1.15-alive.length*0.05);
+      var t=alive[(Math.random()*alive.length)|0];
+      A.bombs.push({x:Math.max(-10,Math.min(10,t.x+(Math.random()-0.5)*3)),z:Math.max(-10,Math.min(10,t.z+(Math.random()-0.5)*3)),y:16,vy:0,fuse:0});
+    }
+    for(i=A.bombs.length-1;i>=0;i--){
+      var b=A.bombs[i];
+      b.vy+=24*dt; b.y-=b.vy*dt;
+      if(b.y<=1.35){
+        /* boom: kill the tiles in a radius, and anyone standing on them */
+        A.booms.push({x:b.x,z:b.z,t:0.45});
+        for(j=0;j<A.tiles.length;j++){
+          var p=A.tiles[j];
+          if(!p.alive) continue;
+          if(Math.hypot(p.x-b.x,p.z-b.z)<2.0){ p.alive=false; }
+        }
+        ctx.rebuild();
+        for(j=0;j<cs.length;j++){
+          c=cs[j]; if(c.out) continue;
+          if(Math.hypot(c.x-b.x,c.z-b.z)<1.9) ctx.out(c,'ضربته قنبلة');
+        }
+        A.bombs.splice(i,1);
+      }
+    }
+    for(i=A.booms.length-1;i>=0;i--){ A.booms[i].t-=dt; if(A.booms[i].t<=0) A.booms.splice(i,1); }
+    /* bots wander and steer away from holes */
+    for(i=1;i<cs.length;i++){
+      c=cs[i]; if(c.out) continue;
+      c.ai.t-=dt;
+      if(c.ai.t<=0){ c.ai.t=0.6+Math.random()*0.6; c.ai.dx=Math.random()*2-1; c.ai.dz=Math.random()*2-1; }
+      var dx=c.ai.dx, dz=c.ai.dz;
+      for(j=0;j<A.tiles.length;j++){
+        var q=A.tiles[j];
+        if(q.alive) continue;
+        var dd=Math.hypot(c.x-q.x,c.z-q.z);
+        if(dd<3.0){ dx+=(c.x-q.x)/(dd||1)*1.6; dz+=(c.z-q.z)/(dd||1)*1.6; }
+      }
+      K.step(A,c,dt,dx,dz,K.KIT.RUN,false);
+    }
+    A.extra=function(){
+      for(var k=0;k<A.bombs.length;k++){ var b2=A.bombs[k]; bindMesh(boxBuf); flat(boxBuf,m4s(b2.x,b2.y,b2.z,0.9,0.9,0.9),[0.15,0.15,0.17]); }
+      for(var k2=0;k2<A.booms.length;k2++){ var o=A.booms[k2], s=1.6*(1-o.t/0.45)+0.6; bindMesh(boxBuf); flat(boxBuf,m4s(o.x,1.3,o.z,s,s*0.5,s),[1.0,0.55,0.15]); }
+    };
+    ctx.hud('قنابل · ' + ctx.aliveN() + ' عايشين');
+  }
+});
+})();
+
+
 /* ---- greenlight.js ---- */
 /* mode: Red Light Green Light — run on green, freeze on red. */
 (function(){
@@ -8376,6 +8465,154 @@ M.add({
   id:'hide', ar:'الغميضة', en:'Hide And Seek', ic:'eye', kind:'hide', play:true, team:false,
   desc:'استخبى من الشاويش أو كوّن انت الشاويش. خريطة جديدة كل روند من العشرة.'
 });
+})();
+
+
+/* ---- hideseek.js ---- */
+/* mode: Hide And Seek (arena) — one seeker, everybody else hides.
+   works offline (a bot seeks you) and online (the host names the seeker over the room). */
+(function(){
+var M=window.HUB_MODES, K=window.HUB_KIT; if(!M||!K) return;
+var PREP=6, TAG=1.10;
+
+function fleeing(c,from,dt,ctx,lim){
+  var dx=c.x-from.x, dz=c.z-from.z, d=Math.hypot(dx,dz)||1;
+  /* run away, but not into the fence: slide along it */
+  if(Math.abs(c.x)>lim-2.5) dx= -Math.sign(c.x)*0.4;
+  if(Math.abs(c.z)>lim-2.5) dz= -Math.sign(c.z)*0.4;
+  K.step(ctx.A,c,dt,dx,dz,K.KIT.RUN,false);
+}
+
+M.add({
+  id:'hideseek', ord:5, ar:'غميضة الساحة', en:'Hide And Seek', ic:'eye', kind:'arena',
+  play:true, team:false, race:true, limit:75, hazard:'void', arena:23,
+  sky:[0.06,0.08,0.13], fog:0.34,
+  desc:'واحد بيدوّر والباقي بيستخبوا. استخبى لحد آخر الوقت أو شوف الكل.',
+  build:function(A,ctx){
+    A.hazard='void';
+    ctx.addPlat(0,0,46,46,0.60,0.0,C('#6f6a5e'));
+    ctx.addPlat(0,0,48,48,0.52,-0.9,C('#565247'));
+    /* crates and walls: cover to duck behind */
+    var spots=[[-14,-12,3.4,2.8],[13,-13,3.0,3.4],[-15,11,4.2,2.6],[15,12,3.0,3.0],
+               [0,-18,6.0,2.4],[-7,4,2.6,3.6],[8,-4,3.4,2.6],[2,15,3.0,3.0],
+               [-19,1,2.4,5.0],[19,-1,2.4,5.0],[-9,-8,3.2,2.2],[10,8,2.8,3.2],
+               [-3,-6,2.2,2.2],[5,11,2.2,2.6]];
+    for(var i=0;i<spots.length;i++){
+      var s=spots[i];
+      ctx.addPlat(s[0],s[1],s[2],s[3],2.55,0.60,C('#8a7f6b'));
+    }
+    A.prep=PREP; A.caught=[];
+    A.seekerName=(HUB.hideSeekerName||'');
+    var n=ctx.chars.length;
+    ctx.chars.forEach(function(c,i){
+      var a=i/n*TAU;
+      c.x=Math.cos(a)*3.2; c.z=Math.sin(a)*3.2; c.spawnY=0.62;
+      c.hideT=0; c.seeker=false;
+    });
+    /* who seeks: in a room the host names himself by connection id, offline a bot does it */
+    var online=!!(HUB.net&&HUB.net.on);
+    A.playerSeeks=!!(A.seekerName&&HUB.netId&&A.seekerName===HUB.netId());
+    A.seek=null;
+    if(A.playerSeeks) A.seek=ctx.chars[0];
+    else if(!online) A.seek=ctx.chars[Math.min(1,ctx.chars.length-1)];
+    if(A.seek) A.seek.seeker=true;
+  },
+  tick:function(dt,ctx){
+    var A=ctx.A, cs=ctx.chars, me=cs[0], i, c, lim=A.A-1.5;
+    if(A.prep>0){
+      A.prep-=dt;
+      /* the seeker stands still and counts; hiders scatter */
+      for(i=0;i<cs.length;i++){
+        c=cs[i]; if(c.out) continue;
+        if(c.seeker){ K.step(A,c,dt,0,0,0,false); continue; }
+        var ax=Math.cos(i*1.7), az=Math.sin(i*1.7);
+        K.step(A,c,dt,ax,az,K.KIT.RUN,false);
+      }
+      ctx.hud('استخبى · الشاويش بيعدّ ' + Math.ceil(A.prep));
+      return;
+    }
+    /* ---- the bot seeker hunts the nearest body ---- */
+    var sk=A.seek;
+    if(sk && !sk.seeker===false){} /* noop keeps linters quiet */
+    if(sk && !sk.out && sk.seeker){
+      var best=null,bd=1e9;
+      for(i=0;i<cs.length;i++){
+        c=cs[i]; if(c===sk||c.out) continue;
+        var d=Math.hypot(c.x-sk.x,c.z-sk.z);
+        if(d<bd){ bd=d; best=c; }
+      }
+      if(best){
+        if(bd<TAG && !best.out){
+          ctx.out(best,'شافة'); ctx.feed('<b>'+best.name+'</b> اتشاف');
+          A.caught.push(best.name);
+        } else {
+          K.step(A,sk,dt,best.x-sk.x,best.z-sk.z,K.KIT.RUN*1.02,false);
+        }
+      } else { K.step(A,sk,dt,0,0,0,false); }
+    }
+    /* ---- everybody else runs from the seeker ---- */
+    for(i=0;i<cs.length;i++){
+      c=cs[i]; if(c.out||c.seeker||c===me) continue;
+      if(sk && !sk.out) fleeing(c,sk,dt,ctx,lim);
+      else K.step(A,c,dt,0,0,0,false);
+    }
+    /* ---- the player's own tags ---- */
+    var ghosts=(HUB.netGhosts?HUB.netGhosts():null);
+    if(A.playerSeeks){
+      /* the player is the seeker: touch a remote hider to catch him */
+      if(ghosts){
+        for(var id in ghosts){
+          var g=ghosts[id];
+          if(Math.hypot(g.x-me.x,g.z-me.z)<1.25 && HUB.netSay){
+            HUB.netSay('\u00a7out:'+id);
+          }
+        }
+      }
+      for(i=1;i<cs.length;i++){ c=cs[i]; if(!c.out && Math.hypot(c.x-me.x,c.z-me.z)<TAG){ ctx.out(c,'شافة'); ctx.feed('<b>'+c.name+'</b> اتشاف'); } }
+      ctx.hud('شوف الكل · فاضل ' + ctx.aliveN());
+    }else{
+      /* the player hides: a remote seeker can touch him */
+      if(ghosts && A.seekerName){
+        for(var id2 in ghosts){
+          var g2=ghosts[id2];
+          if(HUB.netId && id2===A.seekerName && Math.hypot(g2.x-me.x,g2.z-me.z)<1.3){
+            if(HUB.netSay) HUB.netSay('\u00a7out:'+(HUB.netId()||''));
+            ctx.out(me,'شافة'); ctx.feed('<b>'+me.name+'</b> اتشاف');
+          }
+        }
+      }
+      ctx.hud('مستخبى · فاضل ' + Math.ceil(ctx.limit-ctx.t) + ' ث');
+    }
+  }
+});
+
+/* markers that ride the room's chat channel (the server contract has no hide frames) */
+HUB.onMark=function(text){
+  if(!text) return false;
+  var si=text.indexOf('\u00a7seek:');
+  if(si>=0){ HUB.hideSeekerName=text.slice(si+6).trim(); return true; }
+  var oi=text.indexOf('\u00a7out:');
+  if(oi>=0){
+    var who=text.slice(oi+5).trim();
+    var R=HUB.round;
+    if(HUB.netId && who===HUB.netId() && R&&R.chars&&R.chars[0]&&!R.chars[0].out){
+      R.chars[0].out=true; R.chars[0].outWhy='شافة'; HUB.feedPush('<b>'+R.chars[0].name+'</b> اتشاف');
+    }
+    if(R&&R.chars){
+      for(var i=0;i<R.chars.length;i++){
+        var c=R.chars[i];
+        if(c.name===who && !c.out){ c.out=true; c.outWhy='شافة'; HUB.feedPush('<b>'+who+'</b> اتشاف'); }
+      }
+    }
+    return true;
+  }
+  return false;
+};
+HUB.netExtraStart=function(){
+  if(HUB.mode!=='hideseek') return;
+  var id=(HUB.netId&&HUB.netId())||'';
+  if(id){ HUB.hideSeekerName=id; if(HUB.netSay) HUB.netSay('\u00a7seek:'+id); }   /* the host is the seeker in an online room */
+};
 })();
 
 
@@ -8589,6 +8826,56 @@ register('obstcourse',11,'كورس عوائق','Obstacle Course','كورس أط�
 })();
 
 
+/* ---- spleef.js ---- */
+/* mode: Spleef — the floor breaks where you stand. Keep moving. */
+(function(){
+var M=window.HUB_MODES, K=window.HUB_KIT; if(!M||!K) return;
+var T=3.0, N=7, BREAK=1.25;
+
+M.add({
+  id:'spleef', ord:9, ar:'سفليف', en:'Spleef', ic:'pick', kind:'arena', play:true, team:false,
+  limit:80, hazard:'void', arena:11, sky:[0.10,0.13,0.18], fog:0.14,
+  desc:'الأرضية بتتكسر تحت رجلك. اجري وكن آخر واحد واقف.',
+  build:function(A,ctx){
+    A.hazard='void';
+    A.tiles=[];
+    var half=(N-1)/2;
+    for(var gx=0;gx<N;gx++)for(var gz=0;gz<N;gz++){
+      var x=(gx-half)*T, z=(gz-half)*T;
+      var p=ctx.addPlat(x,z,T+0.05,T+0.05,1.00,0.20,C((gx+gz)%2?'#c9c0a8':'#b6ad96'));
+      p.gx=gx; p.gz=gz; p.warn=0;
+      A.tiles.push(p);
+    }
+    var n=ctx.chars.length;
+    ctx.chars.forEach(function(c,i){
+      var a=i/n*TAU;
+      c.x=Math.cos(a)*3.4; c.z=Math.sin(a)*3.4; c.spawnY=1.02; c.ai={t:0,dx:0,dz:0};
+    });
+  },
+  tick:function(dt,ctx){
+    var A=ctx.A, cs=ctx.chars, i, c;
+    /* the tile you stand on starts cracking */
+    for(i=0;i<cs.length;i++){
+      c=cs[i]; if(c.out) continue;
+      var p=c.plat;
+      if(p&&p.gx!==undefined&&p.alive){
+        p.warn+=dt;
+        if(p.warn>=BREAK){ p.alive=false; ctx.rebuild(); }
+      }
+    }
+    /* bots: run to a neighbouring tile, never stand still */
+    for(i=1;i<cs.length;i++){
+      c=cs[i]; if(c.out) continue;
+      c.ai.t-=dt;
+      if(c.ai.t<=0){ c.ai.t=0.55+Math.random()*0.5; c.ai.dx=Math.random()*2-1; c.ai.dz=Math.random()*2-1; }
+      K.step(A,c,dt,c.ai.dx,c.ai.dz,K.KIT.RUN,false);
+    }
+    ctx.hud('الأرضية بتتكسر · ' + ctx.aliveN() + ' عايشين');
+  }
+});
+})();
+
+
 /* ---- sumo.js ---- */
 /* mode: Sumo — one platform, everybody pushes, the last one still up wins. */
 (function(){
@@ -8614,7 +8901,7 @@ M.add({
     var baseYaw=input.camYaw||0;
     ctx.chars.forEach(function(c,i){
       var a=(baseYaw+Math.PI)+ (i/n)*TAU;
-      c.x=Math.cos(a)*2.6; c.z=Math.sin(a)*2.6; c.spawnY=1.02;
+      c.x=Math.cos(a)*3.7; c.z=Math.sin(a)*3.7; c.spawnY=1.02;
       c.pushX=0; c.pushZ=0; c.pushT=0;
     });
   },

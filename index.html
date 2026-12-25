@@ -427,7 +427,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
   .mapPill{font-size:11px;padding:6px 11px}
 
 
-/* ===== v113 hub ===== */
+/* ===== v116 hub ===== */
 /* ============================================================
    v100 — the hub: lobby, mode rotation, results, in-round hud
    every rule here is additive; nothing above it is touched
@@ -7110,7 +7110,7 @@ function micHookPeer(pc){
 
 
 
-/* ================= v113 hub ================= */
+/* ================= v116 hub ================= */
 /* ============================================================
    v100 — the arena kit
    everything the arena modes share: platforms, physics, camera, drawing.
@@ -7307,9 +7307,22 @@ function gemMesh(){
   b.prism(0,0.10,0,0.55,0.16,8,C('#ff59b4'));
   b.prism(0,0.26,0,0.34,0.14,8,C('#ff8fd0'));
   b.prism(0,0.40,0,0.16,0.10,8,C('#ffd1ea'));
+  b.prism(0,0.50,0,0.10,0.10,8,C('#ffe6f4'));
+  b.prism(0,0.60,0,0.04,0.12,8,C('#fff4fb'));
   return b.build();
 }
-window.HUB_KIT={gemMesh:gemMesh,KIT:KIT,GRAV:KIT.GRAV,JUMP:KIT.JUMP,WALK:KIT.WALK,RUN:KIT.RUN,addPlat:addPlat,rebuild:rebuild,supportOf:supportOf,solidAt:solidAt,
+/* a horizon for open floors: a wide darker apron plus a low wall, so the ground
+   never just stops against the sky */
+function horizon(ctx,half,wallCol){
+  var A=ctx.A, w=half||15, H=w*5.5;
+  ctx.addPlat(0,0,H,H,0.34,-0.5,C('#2b303a'));
+  var col=wallCol||C('#3d6f9e'), t=0.9, len=w*2+2;
+  ctx.addPlat(0,-w-0.5,len,t,0.94,0.30,col);
+  ctx.addPlat(0, w+0.5,len,t,0.94,0.30,col);
+  ctx.addPlat(-w-0.5,0,t,len,0.94,0.30,col);
+  ctx.addPlat( w+0.5,0,t,len,0.94,0.30,col);
+}
+window.HUB_KIT={horizon:horizon,gemMesh:gemMesh,KIT:KIT,GRAV:KIT.GRAV,JUMP:KIT.JUMP,WALK:KIT.WALK,RUN:KIT.RUN,addPlat:addPlat,rebuild:rebuild,supportOf:supportOf,solidAt:solidAt,
   step:step,playerDir:playerDir,draw:draw};
 })();
 
@@ -8508,6 +8521,7 @@ M.add({
   desc:'جواهر مرمية في الساحة — اللي يجمع أكتر قبل الوقت يكسب.',
   build:function(A,ctx){
     A.hazard='void';
+    if(K.horizon) K.horizon(ctx,15);
     ctx.addPlat(0,0,30,30,0.60,0.0,C('#8e8878'));
     ctx.addPlat(0,0,32,32,0.52,-0.9,C('#6d675b'));
     A.gems=[]; A.score={}; A.spawnT=0;
@@ -8578,10 +8592,17 @@ M.add({
   desc:'الكل ضد الكل. ٣ ضربات وتخرج — آخر واحد واقف يكسب.',
   build:function(A,ctx){
     A.hazard='void';
-    ctx.addPlat(0,0,26,26,0.60,0.0,C('#8a8272'));
-    ctx.addPlat(0,0,28,28,0.52,-0.9,C('#6a6459'));
+    if(K.horizon) K.horizon(ctx,13);
+    A.cam={boom:5.5,height:3.4};   /* cam1: high and back, so the blocks do not own the screen */
+    ctx.addPlat(0,0,26,26,0.60,0.0,C('#584f63'));
+    ctx.addPlat(0,0,28,28,0.52,-0.9,C('#413a4a'));
     var pillars=[[-6,-6,2.4],[-6,6,2.4],[6,-6,2.4],[6,6,2.4],[0,0,3.0]];
-    for(var i=0;i<pillars.length;i++){ var q=pillars[i]; ctx.addPlat(q[0],q[1],q[2],q[2],2.4,0.60,C('#a39a86')); }
+    var pc=['#e08a3c','#3f7fd0','#4fae6a','#c9553f','#a35fd0'];
+    for(var i=0;i<pillars.length;i++){
+      var q=pillars[i];
+      ctx.addPlat(q[0],q[1],q[2]+0.5,q[2]+0.5,0.615,0.60,C('#2f2a38'));
+      ctx.addPlat(q[0],q[1],q[2],q[2],2.4,0.62,C(pc[i%pc.length]));
+    }
     A.hp={}; A.hits=[]; A.cool={};
     var n=ctx.chars.length;
     ctx.chars.forEach(function(c,i){
@@ -8757,6 +8778,8 @@ M.add({
   desc:'واحد بيدوّر والباقي بيستخبوا. استخبى لحد آخر الوقت أو شوف الكل.',
   build:function(A,ctx){
     A.hazard='void';
+    if(K.horizon) K.horizon(ctx,23);
+    A.cam={boom:5.5,height:3.4};   /* cam1: high and back, so the blocks do not own the screen */
     ctx.addPlat(0,0,46,46,0.60,0.0,C('#6f6a5e'));
     ctx.addPlat(0,0,48,48,0.52,-0.9,C('#565247'));
     /* crates and walls: cover to duck behind */
@@ -9071,17 +9094,26 @@ M.add({
   desc:'أرضية مليانة حواجز وحوايط بتتحرك. اتجنّبها وكن آخر واحد واقف.',
   build:function(A,ctx){
     A.hazard='void';
-    ctx.addPlat(0,0,30,30,0.60,0.0,C('#8d8676'));
-    ctx.addPlat(0,0,32,32,0.52,-0.9,C('#6b655a'));
+    if(K.horizon) K.horizon(ctx,15);
+    A.cam={boom:5.5,height:3.4};   /* cam1: high and back, so the blocks do not own the screen */
+    ctx.addPlat(0,0,30,30,0.60,0.0,C('#5c6472'));
+    ctx.addPlat(0,0,32,32,0.52,-0.9,C('#454c58'));
     /* static blocks: tall enough to be real obstacles, low enough to walk around */
     A.blocks=[];
     var seed=[[-8,-6,3.0,1.4],[8,6,3.0,1.4],[-6,7,1.4,3.0],[6,-7,1.4,3.0],[0,0,2.2,2.2],
               [-10,2,1.6,4.0],[10,-2,1.6,4.0],[3,10,4.0,1.6],[-3,-10,4.0,1.6]];
-    for(var i=0;i<seed.length;i++){ var q=seed[i]; ctx.addPlat(q[0],q[1],q[2],q[3],2.3,0.60,C('#a09781')); A.blocks.push({x:q[0],z:q[1],w:q[2],d:q[3]}); }
+    var cols=['#e08a3c','#3f7fd0','#4fae6a','#c9553f'];
+    for(var i=0;i<seed.length;i++){
+      var q=seed[i];
+      /* a dark pad under each block: the block reads as standing on the floor, not sinking into it */
+      ctx.addPlat(q[0],q[1],q[2]+0.5,q[3]+0.5,0.615,0.60,C('#2f3540'));
+      ctx.addPlat(q[0],q[1],q[2],q[3],2.3,0.62,C(cols[i%cols.length]));
+      A.blocks.push({x:q[0],z:q[1],w:q[2],d:q[3]});
+    }
     /* two walls that slide across the floor */
     A.movers=[];
     for(var k=0;k<2;k++){
-      var p=ctx.addPlat(0,-9+k*18,7.0,1.2,2.3,0.60,C('#c8a06a'));
+      var p=ctx.addPlat(0,-9+k*18,7.0,1.2,2.3,0.62,C(k?'#e0b03c':'#d0563f'));
       A.movers.push({p:p, base:-9+k*18, dir:1, amp:7, ph:k*2.1});
     }
     var n=ctx.chars.length;
@@ -9532,6 +9564,8 @@ M.add({
   desc:'البرتقالي بيدوّر والأزرق بيستخبى. البرتقالي يكسب لو شاف الكل.',
   build:function(A,ctx){
     A.hazard='void';
+    if(K.horizon) K.horizon(ctx,20);
+    A.cam={boom:5.5,height:3.4};   /* cam1: high and back, so the blocks do not own the screen */
     ctx.addPlat(0,0,40,40,0.60,0.0,C('#6f6a5e'));
     ctx.addPlat(0,0,42,42,0.52,-0.9,C('#565247'));
     var spots=[[-11,-9,3.4,2.8],[10,-10,3.0,3.4],[-12,9,4.2,2.6],[12,10,3.0,3.0],

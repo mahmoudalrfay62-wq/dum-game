@@ -22,7 +22,8 @@ No client library is needed: plain `fetch` and `new WebSocket`.
 | GET | `/api/rooms` | `{"ok":true,"now":...,"rooms":[{"code":"4997","players":2,"mode":"lobby","started":false,"created":...,"age":120}]}` |
 | GET | `/api/room?code=4997` | `{"ok":true,"room":{"code":"4997","players":2,"mode":"lobby","started":false,"created":...}}`, or 404 |
 
-Rooms with no activity for 5 minutes drop off `/api/rooms`; empty rooms are forgotten after 6 hours.
+`/api/rooms` lists only rooms that currently have players in them, and only if they were active
+in the last 5 minutes. Empty rooms are forgotten after 6 hours.
 
 ### WebSocket
 
@@ -34,7 +35,9 @@ const ws = new WebSocket(`wss://dum-rooms.mahmoudalrfay62.workers.dev/ws?room=${
 
 `role=host` creates the room if it does not exist. `role=join` on an unknown code is refused
 before the upgrade (HTTP 404 with `{"ok":false,"error":"no such room","code":"no_room"}`).
-A room holds at most **20 players**; the 21st gets `{"t":"error","code":"full"}` and the socket closes.
+A room holds at most **20 players**; the 21st player's handshake is refused with HTTP 409
+(`{"ok":false,"error":"room is full","code":"full","maxPlayers":20}`), so the browser's WebSocket
+fires `error` instead of `open`.
 
 Every frame is a JSON object with a `t` field. Unknown `t` values are ignored, so either side can
 add message types without breaking the other.
@@ -65,7 +68,7 @@ add message types without breaking the other.
 | `{"t":"result","winner":"سارة","detail":"..."}` | round result |
 | `{"t":"system","text":"الجولة بدأت","kind":"start"}` | line for the chat/HUD; kind is `start` / `result` / `join` / `leave` / `info` |
 | `{"t":"pong","now":...}` | reply to ping |
-| `{"t":"error","code":"no_room","message":"..."}` | problem; code is `no_room` / `full` / `bad_request` / `not_host` |
+| `{"t":"error","code":"no_room","message":"..."}` | problem; code is `bad_request` / `not_host` |
 
 #### Wiring notes
 

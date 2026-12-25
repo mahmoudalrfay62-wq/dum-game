@@ -170,7 +170,7 @@ export class Registry {
     if (url.pathname === '/list') {
       const rows = [...this.sql.exec(
         `SELECT code, players, mode, started, created, updated FROM rooms
-          WHERE updated > ? ORDER BY created DESC LIMIT 100`,
+          WHERE updated > ? AND players > 0 ORDER BY created DESC LIMIT 100`,
         now - LIST_TTL_MS
       )];
       return json({
@@ -274,12 +274,9 @@ export class Room {
     const name = cleanName(url.searchParams.get('name'));
     const sockets = this.ctx.getWebSockets();
     if (sockets.length >= MAX_PLAYERS) {
-      const pair = new WebSocketPair();
-      const [client, server] = Object.values(pair);
-      server.accept();
-      server.send(JSON.stringify({ t: 'error', code: 'full', message: 'الغرفة مليانة' }));
-      server.close(1013, 'room full');
-      return new Response(null, { status: 101, webSocket: client });
+      // refuse the handshake outright: the client's WebSocket then fires "error" instead of
+      // "open", which is a much clearer signal than a socket that opens and dies.
+      return json({ ok: false, error: 'room is full', code: 'full', maxPlayers: MAX_PLAYERS }, 409);
     }
 
     const pair = new WebSocketPair();

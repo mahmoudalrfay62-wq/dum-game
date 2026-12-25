@@ -427,7 +427,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
   .mapPill{font-size:11px;padding:6px 11px}
 
 
-/* ===== v112 hub ===== */
+/* ===== v113 hub ===== */
 /* ============================================================
    v100 — the hub: lobby, mode rotation, results, in-round hud
    every rule here is additive; nothing above it is touched
@@ -7110,7 +7110,7 @@ function micHookPeer(pc){
 
 
 
-/* ================= v112 hub ================= */
+/* ================= v113 hub ================= */
 /* ============================================================
    v100 — the arena kit
    everything the arena modes share: platforms, physics, camera, drawing.
@@ -7163,6 +7163,20 @@ function supportOf(A,x,z,y){
   }
   return best;
 }
+/* the highest solid top over a point, whatever its height: the camera uses it to stay out of walls */
+function topAt(A,x,z){
+  let best=-1e9;
+  for(let i=0;i<A.plats.length;i++){
+    const p=A.plats[i];
+    if(!p.alive) continue;
+    let inside;
+    if(p.round){ const rx=x-p.x, rz=z-p.z; inside=(rx*rx+rz*rz)<=(p.w/2)*(p.w/2); }
+    else inside=(x>p.x-p.w/2 && x<p.x+p.w/2 && z>p.z-p.d/2 && z<p.z+p.d/2);
+    if(inside && p.top>best) best=p.top;
+  }
+  return best;
+}
+
 /* is there anything to stand on at this point, at roughly this height */
 function solidAt(A,x,z,y){
   for(let i=0;i<A.plats.length;i++){
@@ -7256,6 +7270,20 @@ function draw(A,chars,dt){
   camS.x=p.x+Math.sin(yaw)*boom;
   camS.z=p.z+Math.cos(yaw)*boom;
   camS.y=p.y+camH;
+  /* camera collision: if a block sits between the eye and the player, lift the eye over it
+     instead of ending up inside the block with nothing on screen */
+  for(let it=0;it<3;it++){
+    let need=0;
+    for(let s=1;s<=5;s++){
+      const t=s/6;
+      const x=p.x+(camS.x-p.x)*t, z=p.z+(camS.z-p.z)*t;
+      const y=p.y+1.10+(camS.y-p.y-1.10)*t;
+      const tp=topAt(A,x,z);
+      if(tp>y-0.30) need=Math.max(need,tp-y+0.85);
+    }
+    if(need<=0.001) break;
+    camS.y+=need;
+  }
   camS.init=true;
   const pitch=(input.camPitch||0);
   const view=m4lookAt(camS.x,camS.y,camS.z, p.x, p.y+lookY+Math.tan(pitch)*boom, p.z, 0,1,0);

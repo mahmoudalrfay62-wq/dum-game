@@ -427,7 +427,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
   .mapPill{font-size:11px;padding:6px 11px}
 
 
-/* ===== v110 hub ===== */
+/* ===== v111 hub ===== */
 /* ============================================================
    v100 — the hub: lobby, mode rotation, results, in-round hud
    every rule here is additive; nothing above it is touched
@@ -747,7 +747,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
       <div id="eyeLbl"><b>شايفك؟</b><span id="eyePct">٠٪</span></div>
       <div id="eyeBar"><div id="eyeFill"></div></div>
     </div>
-    <div id="teamWrap"><span>مختبيين</span><div class="dots" id="teamDots"></div></div>
+    <div id="teamWrap"><span>مختفين</span><div class="dots" id="teamDots"></div></div>
     <div id="cross"><span></span></div>
     <div id="msg"></div>
     <div id="micStatHud">—</div>
@@ -5171,7 +5171,7 @@ function hideMarkers(){
     if(big){
       let txt='';
       for(let i=0;i<n;i++) txt+=em[((k.bseed||0)+i)%em.length];
-      el.textContent=txt+' مختبي ▼ '+ar(Math.round(dist))+'م';
+      el.textContent=txt+' مختفي ▼ '+ar(Math.round(dist))+'م';
       const size=(21+8*bs*burst)*Math.max(0.95,Math.min(1.4,5.5/Math.max(3,dist)));
       el.style.fontSize=size.toFixed(1)+'px';
       el.style.padding='4px 14px';
@@ -5364,7 +5364,7 @@ function endGame(win){
     if(win){ t.textContent='لقيتهم كلهم'; t.style.color='#8de08a';
       p.textContent='طلعوا '+ar(G.caught)+' من '+ar(kids.length)+'. ضربك مفتوح، مفيش عدّاد طلقات.'; }
     else{ t.textContent='هربوا منك!'; t.style.color='#ff8f6b';
-      p.textContent='الوقت خلص وفيه ناس لسه مختبية. جرّب تاني واتأمل الأشكال.'; }
+      p.textContent='الوقت خلص وفيه ناس لسه مختفية. جرّب تاني واتأمل الأشكال.'; }
   }else{
     if(win){ t.textContent='هربت منه'; t.style.color='#8de08a';
       p.textContent='الشاويش خلّص طلقاته التلاتة على حاجات مطلعتش حد. جرّب حد تاني من الشلة.'; }
@@ -7110,7 +7110,7 @@ function micHookPeer(pc){
 
 
 
-/* ================= v110 hub ================= */
+/* ================= v111 hub ================= */
 /* ============================================================
    v100 — the arena kit
    everything the arena modes share: platforms, physics, camera, drawing.
@@ -8441,8 +8441,10 @@ M.add({
       K.step(A,c,dt,tx,tz,K.KIT.RUN*0.95,false);
     }
     A.extra=function(){
-      var col=n0>n1?[1.0,0.62,0.25]:(n1>n0?[0.35,0.62,1.0]:[0.85,0.82,0.72]);
-      bindMesh(boxBuf); flat(boxBuf,m4s(0,1.6,0,1.2,2.4,1.2),col);
+      /* a pole with a flag on top, in the colour of whoever is holding the point */
+      var col=n0>n1?[1.0,0.55,0.20]:(n1>n0?[0.30,0.55,1.0]:[0.88,0.85,0.76]);
+      bindMesh(boxBuf); flat(boxBuf,m4s(0,2.2,0,0.22,3.2,0.22),[0.86,0.84,0.78]);
+      bindMesh(boxBuf); flat(boxBuf,m4s(0.85,3.35,0,1.7,1.0,0.10),col);
     };
     ctx.hud('برتقالي ' + Math.floor(HUB.round.score0||0) + ' · أزرق ' + Math.floor(HUB.round.score1||0));
   }
@@ -8454,6 +8456,14 @@ M.add({
 /* mode: Collect — gems all over the floor. Grab the most before the clock runs out. */
 (function(){
 var M=window.HUB_MODES, K=window.HUB_KIT; if(!M||!K) return;
+
+/* a gem is a round, faceted disc the engine draws for round plats: no boxes, no clipping */
+function addGem(ctx,x,z){
+  var A=ctx.A;
+  var p=ctx.addPlat(x,z,1.35,1.35,1.05,0.72,C('#ff3fa8'));
+  p.round=true; p.gem=true;
+  A.gems.push({x:x, z:z, y:1.05, ph:Math.random()*6, plat:p});
+}
 
 M.add({
   id:'collect', ord:16, ar:'اجمع', en:'Collect', ic:'gem', kind:'arena', play:true, team:false,
@@ -8471,7 +8481,8 @@ M.add({
       c.ai={t:0};
       A.score[c.name]=0;
     });
-    for(var k=0;k<12;k++){ var aa=k/12*TAU, rr=4+(k%4)*2.6; A.gems.push({x:Math.cos(aa)*rr, z:Math.sin(aa)*rr, y:0.9, ph:Math.random()*6}); }
+    A.gemPlats=[];
+    for(var k=0;k<12;k++){ var aa=k/12*TAU, rr=4+(k%4)*2.6; addGem(ctx,Math.cos(aa)*rr,Math.sin(aa)*rr); }
   },
   tick:function(dt,ctx){
     var A=ctx.A, cs=ctx.chars, me=cs[0], i, c;
@@ -8482,7 +8493,7 @@ M.add({
       var ang=Math.random()*TAU, rad=4+Math.random()*10;
       var gx=Math.max(-13,Math.min(13,me.x+Math.cos(ang)*rad));
       var gz=Math.max(-13,Math.min(13,me.z+Math.sin(ang)*rad));
-      A.gems.push({x:gx, z:gz, y:0.9, ph:Math.random()*6});
+      addGem(ctx,gx,gz);
     }
     /* pick up */
     for(i=A.gems.length-1;i>=0;i--){
@@ -8491,7 +8502,9 @@ M.add({
         var v=cs[j]; if(v.out) continue;
         if(Math.hypot(v.x-g.x,v.z-g.z)<1.1){
           A.score[v.name]=(A.score[v.name]||0)+1;
+          if(g.plat){ g.plat.alive=false; }
           A.gems.splice(i,1);
+          ctx.rebuild();
           if(v.me){ try{ sfx('coin'); }catch(e){} }
           break;
         }
@@ -8505,16 +8518,7 @@ M.add({
       if(best) K.step(A,c,dt,best.x-c.x,best.z-c.z,K.KIT.RUN,false);
       else K.step(A,c,dt,0,0,0,false);
     }
-    A.extra=function(){
-      for(var k=0;k<A.gems.length;k++){
-        var q=A.gems[k], tt=performance.now()*0.0022+q.ph, yy=q.y+Math.sin(tt*1.6)*0.14;
-        var w=Math.abs(Math.cos(tt))*0.55+0.30;
-        bindMesh(boxBuf);
-        flat(boxBuf,m4s(q.x,yy,q.z,w,0.95,w),[0.95,0.30,0.85]);      /* the body */
-        bindMesh(boxBuf);
-        flat(boxBuf,m4s(q.x,yy,q.z,0.95,w,0.95),[0.95,0.30,0.85]);   /* crossed: reads as a gem */
-      }
-    };
+    A.extra=null;
     ctx.hud('جمعت: ' + (A.score[me.name]||0) + ' · ' + A.gems.length + ' فاضلين');
   }
 });
@@ -9523,9 +9527,7 @@ soon('blocksfall','مربعات بتقع','Blocks Fall','cube',false,'مربعا
 soon('blockparty','حفلة المربعات','Block Party','palette',false,'اللون اللي بيتنادى عليه — اقف على البلاطة اللي بلونه.');
 soon('spleef','سفليف','Spleef','pick',false,'اكسر البلاط اللي تحت اللي قدامك قبل ما يكسر اللي تحتك.');
 soon('bombs','قنابل','Bombs Fall','bomb',false,'قنابل بتنزل. اقفز بين البلاطات ومتلمسهاش.');
-soon('obstfloor','أرضية عوائق','Obstacle Floor','ladder',false,'أرضية فيها عوائق بتتحرك. عدّيها.');
 soon('obstcourse','كورس عوائق','Obstacle Course','flag',false,'كورس كامل بعوائق — الأول يوصل يكسب.');
-soon('ffa','كل واحد لنفسه','Free For All','cross',false,'الكل ضد الكل. آخر واحد عايش يكسب.');
 soon('memorize','افتكر','Memorize','brain',false,'بص على الأرضية وافتكر البلاطات الصح.');
 soon('shoot','ميدان الرمي','Shoot Range','target',false,'علب بتطير — صوّب واضرب.');
 soon('snow','معركة تلج','Snow Fight','snow',false,'كرة تلج في إيدك — اضرب اللي قدامك.');

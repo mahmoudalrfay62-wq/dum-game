@@ -427,7 +427,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
   .mapPill{font-size:11px;padding:6px 11px}
 
 
-/* ===== v107 hub ===== */
+/* ===== v108 hub ===== */
 /* ============================================================
    v100 — the hub: lobby, mode rotation, results, in-round hud
    every rule here is additive; nothing above it is touched
@@ -448,6 +448,10 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
 .hbtn{font-family:inherit;font-size:10.5px;font-weight:900;color:#fff;background:#ffffff14;
   border:2px solid #ffffff2b;border-radius:10px;padding:3px 9px;cursor:pointer;line-height:1.2}
 .hbtn:active{transform:translateY(1px);background:#ffffff22}
+/* thumb-sized header buttons: 44px is the smallest a finger hits reliably */
+#hubBar .hbtn{min-height:44px;min-width:44px;padding:7px 11px;font-size:11px;
+  display:flex;align-items:center;justify-content:center}
+@media (max-width:430px){ #hubBar .hbtn{padding:6px 8px;font-size:10.5px} #hubLogo small{display:none} }
 .hbtn.on{background:var(--orange);border-color:var(--orange3);color:#fff}
 
 #hubBody{flex:1 1 auto;display:flex;gap:7px;min-height:0}
@@ -616,6 +620,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
 #hnCard .hnP b{font-size:8.5px;color:var(--orange2)}
 
 </style>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23f2913d%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-size=%2719%27 font-family=%27Arial,sans-serif%27 font-weight=%27bold%27 text-anchor=%27middle%27 fill=%27%23fff%27%3ED%3C/text%3E%3C/svg%3E">
 </head>
 <body>
 <div id="game">
@@ -7105,7 +7110,7 @@ function micHookPeer(pc){
 
 
 
-/* ================= v107 hub ================= */
+/* ================= v108 hub ================= */
 /* ============================================================
    v100 — the arena kit
    everything the arena modes share: platforms, physics, camera, drawing.
@@ -8575,7 +8580,9 @@ M.add({
       if(ghosts && A.seekerName){
         for(var id2 in ghosts){
           var g2=ghosts[id2];
-          if(HUB.netId && id2===A.seekerName && Math.hypot(g2.x-me.x,g2.z-me.z)<1.3){
+          if(HUB.netId && id2===A.seekerName && Math.hypot(g2.x-me.x,g2.z-me.z)<1.3 && !me.out){
+            /* the server does not echo a say back to its sender, so the hider goes out locally
+               and tells the room; the seeker's own tag frame covers the other direction */
             if(HUB.netSay) HUB.netSay('\u00a7out:'+(HUB.netId()||''));
             ctx.out(me,'شافة'); ctx.feed('<b>'+me.name+'</b> اتشاف');
           }
@@ -8716,6 +8723,76 @@ M.add({
       botAI(cs[i],dt,ctx);
     }
     ctx.hud('الحمم بتعلى');
+  }
+});
+})();
+
+
+/* ---- memorize.js ---- */
+/* mode: Memorize — the safe tiles glow for three seconds. Then you have to remember. */
+(function(){
+var M=window.HUB_MODES, K=window.HUB_KIT; if(!M||!K) return;
+var T=3.0, N=6, SHOW=3.0;
+
+M.add({
+  id:'memorize', ord:12, ar:'افتكر', en:'Memorize', ic:'brain', kind:'arena', play:true, team:false,
+  race:true, limit:70, hazard:'void', arena:11, sky:[0.09,0.11,0.20], fog:0.12,
+  desc:'البلاطات الآمنة بتنوّر ٣ ثواني. افتكرها وامشي عليها بس.',
+  build:function(A,ctx){
+    A.hazard='void';
+    A.tiles=[];
+    var half=(N-1)/2, i, gx, gz;
+    /* a fixed-but-shuffled pattern: two thirds of the floor is safe */
+    var safe=[];
+    for(i=0;i<N*N;i++) safe.push(i<Math.round(N*N*0.62));
+    for(i=safe.length-1;i>0;i--){ var j=(Math.random()*(i+1))|0, t2=safe[i]; safe[i]=safe[j]; safe[j]=t2; }
+    var k=0;
+    for(gx=0;gx<N;gx++)for(gz=0;gz<N;gz++){
+      var good=safe[k++];
+      var p=ctx.addPlat((gx-half)*T,(gz-half)*T,T+0.05,T+0.05,1.00,0.20,C(good?'#8fd48a':'#b6ad96'));
+      p.good=!!good; p.warn=0;
+      A.tiles.push(p);
+    }
+    A.show=SHOW;
+    var n=ctx.chars.length;
+    ctx.chars.forEach(function(c,ix){
+      var a=ix/n*TAU;
+      c.x=Math.cos(a)*2.4; c.z=Math.sin(a)*2.4; c.spawnY=1.02;
+      /* bots pick a safe tile and walk to it once the light goes out */
+      var g=null;
+      for(var q=0;q<A.tiles.length;q++){ if(A.tiles[q].good){ g=A.tiles[q]; if(Math.random()<0.25) break; } }
+      c.ai={goal:g};
+    });
+  },
+  tick:function(dt,ctx){
+    var A=ctx.A, cs=ctx.chars, i, c;
+    if(A.show>0){
+      A.show-=dt;
+      if(A.show<=0){
+        /* the light goes out: every tile looks the same again */
+        for(i=0;i<A.tiles.length;i++){ if(A.tiles[i].good) A.tiles[i].col=C('#b6ad96'); }
+        ctx.rebuild();
+        ctx.feed('الضو طفي — افتكر');
+      }
+      for(i=0;i<cs.length;i++) K.step(A,cs[i],dt,0,0,0,false);
+      ctx.hud('بص كويس · ' + Math.ceil(A.show));
+      return;
+    }
+    for(i=1;i<cs.length;i++){
+      c=cs[i]; if(c.out) continue;
+      var g=c.ai&&c.ai.goal;
+      if(g){ K.step(A,c,dt,g.x-c.x,g.z-c.z,(Math.hypot(g.x-c.x,g.z-c.z)>0.5?K.KIT.RUN:K.KIT.WALK),false); }
+      else K.step(A,c,dt,0,0,0,false);
+    }
+    var me=cs[0];
+    if(!me.out){
+      var p=me.plat;
+      if(p&&p.good===false){
+        p.warn+=dt;
+        if(p.warn>0.45){ ctx.out(me,'وقف على بلاطة غلط'); ctx.feed('<b>'+me.name+'</b> وقف على بلاطة غلط'); }
+      } else if(p&&p.good) p.warn=0;
+    }
+    ctx.hud('امشي على البلاط الآمن بس');
   }
 });
 })();

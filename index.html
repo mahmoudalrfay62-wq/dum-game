@@ -427,7 +427,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
   .mapPill{font-size:11px;padding:6px 11px}
 
 
-/* ===== v103 hub ===== */
+/* ===== v104 hub ===== */
 /* ============================================================
    v100 — the hub: lobby, mode rotation, results, in-round hud
    every rule here is additive; nothing above it is touched
@@ -590,6 +590,31 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
 #hubStats .r{display:flex;justify-content:space-between;font-size:9.5px;font-weight:900}
 #hubStats .r b{color:var(--orange2)}
 
+/* ---------- the online panel ---------- */
+#hubNetOv{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:12px;
+  background:#070b10cc;z-index:12}
+#hubNetOv.on{display:flex}
+#hnCard{width:340px;max-height:100%;background:linear-gradient(#fffaf0,var(--cream2));border:2px solid var(--edge);
+  border-radius:18px;box-shadow:0 10px 30px #0009;padding:10px 12px;color:var(--ink);display:flex;flex-direction:column;gap:6px}
+.hnHead{display:flex;align-items:center;justify-content:space-between}
+.hnHead b{font-size:15px;font-weight:900}
+.hnRow{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:900;color:var(--ink2)}
+.hnIn{flex:1 1 auto;min-width:0;font-family:inherit;font-size:12px;font-weight:800;padding:6px 8px;border-radius:9px;
+  border:2px solid var(--line);background:#fffdf7;color:var(--ink);text-align:center}
+.hbtn.wide{width:100%;padding:8px;font-size:12px}
+.hnCode{font-size:26px;font-weight:900;letter-spacing:6px;text-align:center;color:var(--orange2);direction:ltr}
+.hnStat{font-size:10px;font-weight:800;color:var(--ink2);text-align:center;min-height:14px}
+.hnList{display:flex;flex-direction:column;gap:3px;max-height:120px;overflow:auto}
+.hnP{font-size:10.5px;font-weight:900;background:#fffdf7;border:1.5px solid var(--line);border-radius:8px;padding:3px 7px}
+.hnP.host{border-color:var(--orange);background:#fff0d6}
+.hnNote{font-size:8.5px;font-weight:800;color:var(--ink2);text-align:center;line-height:1.4}
+
+/* buttons inside the cream online card read dark, not white */
+#hnCard .hbtn{color:var(--ink);background:linear-gradient(#fffaf0,var(--cream3));border-color:var(--edge);
+  box-shadow:0 2px 0 var(--edge);font-size:11px;padding:6px 10px}
+#hnCard .hbtn:active{transform:translateY(1px);box-shadow:0 0 0 var(--edge)}
+#hnCard .hnP b{font-size:8.5px;color:var(--orange2)}
+
 </style>
 </head>
 <body>
@@ -691,6 +716,13 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
     </div>
   </div>
 
+  <div id="hubNetOv">
+    <div id="hnCard">
+      <div class="hnHead"><b>أونلاين</b><button class="hbtn" id="hnClose">×</button></div>
+      <div id="hnBody"></div>
+      <div class="hnNote">الغرفة بتشيل ٢٠ لاعب. لو النت قطع، اللعبة بتكمل لعب فردي بالبوتس.</div>
+    </div>
+  </div>
   <div id="hubToast"></div>
   <button id="selBack" class="btn" style="display:none">رجوع</button>
 
@@ -7073,7 +7105,7 @@ function micHookPeer(pc){
 
 
 
-/* ================= v103 hub ================= */
+/* ================= v104 hub ================= */
 /* ============================================================
    v100 — the arena kit
    everything the arena modes share: platforms, physics, camera, drawing.
@@ -7503,7 +7535,7 @@ showSelect=function(){
 
 HUB.in=input; HUB.G=G; HUB.player=player; HUB.kids=kids;
 HUB._base={update:_update,render:_render,startGame:_startGame,endGame:_endGame,showSelect:_showSelect,jump:_jump};
-HUB.an=an; HUB.toast=toast;
+HUB.an=an; HUB.toast=toast; window.__hubPick=pick;
 
 /* ---------------- part B: the round flow ---------------- */
 const KIT=window.HUB_KIT;
@@ -7595,7 +7627,8 @@ function prepArena(m){
            lavaY:undefined, hazard:m.hazard||'void', t:0, extra:null, mode:m};
   HUB.round.A=A;
   const players=Math.max(1,HUB.players|0);
-  const nb=Math.min(players-1,7);
+  const online=(HUB.netAlive&&HUB.netAlive());
+  const nb=online?0:Math.min(players-1,7);
   const chars=[];
   /* the player */
   const base=ROSTER[G.sel]&&ROSTER[G.sel].playable?ROSTER[G.sel]:ROSTER[0];
@@ -7720,14 +7753,18 @@ function updateArena(dt){
     if(c.out) continue;
     if(c.y<(A.lavaY!==undefined?A.lavaY-0.05:-6.5)) knock(c, A.hazard==='lava'?'وقعت في الحمم':'وقعت في الفراغ');
   }
+  if(HUB.netTick) HUB.netTick(dt);
   paintArenaHud();
   const alive=R.chars.filter(c=>!c.out);
-  if(alive.length<=1||p.out) finishRound('last');
+  const onlineNow=(HUB.netAlive&&HUB.netAlive());
+  if(onlineNow){ if(p.out) finishRound('out'); }
+  else if(alive.length<=1||p.out) finishRound('last');
 }
 
 function renderArena(dt){
   const R=HUB.round; if(!R||!R.A) return;
   KIT.draw(R.A,R.chars,dt);
+  if(HUB.netDrawGhosts){ bindMesh(boxBuf); HUB.netDrawGhosts(); }
 }
 
 HUB.takeUpdate=function(dt){
@@ -7765,6 +7802,7 @@ function finishRound(reason){
   if(win) HUB.stats.wins=(HUB.stats.wins|0)+1;
   HUB.stats.modes[R.mode.id]=(HUB.stats.modes[R.mode.id]|0)+1;
   saveWallet(); paintCoins();
+  if(HUB.netResult) HUB.netResult(win?(typeof profileName==='function'?profileName():'أنت'):'');
   const title= win?'كسبت الروند':'خلصت الروند';
   const sub= win?'آخر واحد واقف. +'+an(coins)+' كوينز':'مركزك '+an(me.rank)+' من '+an(total)+' · +'+an(coins)+' كوينز';
   showResult({win:win,rank:me.rank,total:total,coins:coins,title:title,sub:sub,rows:rankRows()});
@@ -7872,6 +7910,232 @@ HUB.tick=function(dt){ update(dt||1/60); render(dt||1/60); };
 setTimeout(function(){
   try{ boot(); }catch(e){ window.__hubBootErr=String(e&&e.stack||e); }
 },0);
+})();
+
+/* ============================================================
+   online: a real room on the DUM GAME server (WebSocket)
+   the room holds up to 20, the host starts the round for everyone,
+   and if the socket is gone the game carries on with the bots.
+   ============================================================ */
+(function(){
+var M=window.HUB_MODES; if(!M) return;
+var HUB=window.HUB, SRV=HUB.SRV;
+
+var NET2={
+  on:false, host:false, code:'', me:'', id:'', ws:null,
+  players:[], ghosts:{}, meshes:{}, lastPos:0, sendIv:null, status:'', name:''
+};
+HUB.net=NET2;
+
+function base(){ return String(SRV.url||'').replace(/^ws/,'https').replace(/\/ws$/,''); }
+function wsBase(){ return String(SRV.url||'').replace(/^http/,'ws'); }
+function el(id){ return document.getElementById(id); }
+
+/* ---------- the panel ---------- */
+function paint(){
+  var box=el('hnBody'); if(!box) return;
+  if(!NET2.on){
+    box.innerHTML=''+
+      '<div class="hnRow"><span>اسمك</span><input id="hnName" class="hnIn" maxlength="16" value="'+(NET2.name||'لاعب')+'"></div>'+
+      '<div class="hnRow"><button class="hbtn wide" id="hnHost">اعمل غرفة</button></div>'+
+      '<div class="hnRow"><input id="hnCode" class="hnIn" inputmode="numeric" maxlength="4" placeholder="كود الغرفة"><button class="hbtn" id="hnJoin">ادخل</button></div>'+
+      '<div class="hnStat" id="hnStat">'+(NET2.status||'')+'</div>';
+    var hn=el('hnName'); if(hn) hn.addEventListener('input',function(){ NET2.name=hn.value; });
+    var hb=el('hnHost'); if(hb) hb.addEventListener('click',host);
+    var jb=el('hnJoin'); if(jb) jb.addEventListener('click',function(){
+      var c=(el('hnCode')||{}).value||'';
+      c=String(c).replace(/\D/g,'').slice(0,4);
+      if(c.length<4){ setStatus('الكود ٤ أرقام'); return; }
+      join(c);
+    });
+  }else{
+    var rows=NET2.players.map(function(p){
+      return '<div class="hnP'+(p.host?' host':'')+'">'+(p.host?'<b>هوست</b> · ':'')+esc(p.name)+(p.id===NET2.id?' (أنت)':'')+'</div>';
+    }).join('');
+    box.innerHTML=''+
+      '<div class="hnCode">'+esc(NET2.code)+'</div>'+
+      '<div class="hnStat">'+NET2.players.length+' لاعب في الغرفة'+(NET2.host?' · انت الهوست':'')+'</div>'+
+      '<div class="hnList">'+rows+'</div>'+
+      '<button class="hbtn wide" id="hnLeave">اقفل الغرفة وارجع للعب الفردي</button>';
+    var lb=el('hnLeave'); if(lb) lb.addEventListener('click',function(){ leave(true); });
+  }
+  var b=el('hubStart');
+  if(b && !b.dataset.lock){
+    if(NET2.on){
+      if(NET2.host){ b.disabled=false; b.textContent='يلا نلعب · للكل'; }
+      else { b.disabled=true; b.textContent='مستني الهوست يبدأ'; }
+    }
+  }
+}
+function setStatus(t){ NET2.status=t; var s=el('hnStat'); if(s) s.textContent=t; }
+function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+function openPanel(){
+  var ov=el('hubNetOv'); if(ov) ov.classList.add('on');
+  paint();
+}
+function closePanel(){ var ov=el('hubNetOv'); if(ov) ov.classList.remove('on'); }
+
+/* ---------- connect ---------- */
+function connect(code,role){
+  leave(false);
+  NET2.name=((el('hnName')||{}).value||NET2.name||'لاعب').slice(0,16);
+  var url=wsBase()+'/ws?room='+encodeURIComponent(code)+'&name='+encodeURIComponent(NET2.name)+'&role='+role;
+  setStatus('بنتوصل...');
+  var ws;
+  try{ ws=new WebSocket(url); }catch(e){ setStatus('السيرفر مش متاح — هتكمل لعب فردي'); return; }
+  NET2.ws=ws;
+  ws.onopen=function(){
+    NET2.on=true; NET2.host=(role==='host'); NET2.code=code;
+    setStatus('متوصل');
+    HUB.toast('متوصل بالغرفة '+code);
+    paint();
+    clearInterval(NET2.pingIv);
+    NET2.pingIv=setInterval(function(){ try{ ws.send(JSON.stringify({t:'ping'})); }catch(e){} },20000);
+  };
+  ws.onmessage=function(ev){
+    var m; try{ m=JSON.parse(ev.data); }catch(e){ return; }
+    try{ NET2.log=(NET2.log||[]); NET2.log.push(ev.data.slice(0,90)); if(NET2.log.length>14) NET2.log.shift(); }catch(e){}
+    onMsg(m);
+  };
+  ws.onerror=function(){
+    if(!NET2.on) setStatus('مقدرتش أدخل — اتأكد من الكود أو إن الغرفة مليانة');
+  };
+  ws.onclose=function(){
+    var was=NET2.on;
+    NET2.on=false; NET2.ghosts={};
+    clearInterval(NET2.pingIv);
+    if(was){ HUB.toast('النت قطع — رجعناك للعب الفردي'); }
+    paint();
+  };
+}
+function host(){
+  var nm=((el('hnName')||{}).value||'لاعب').slice(0,16);
+  setStatus('بنجيب كود...');
+  fetch(base()+'/api/newroom').then(function(r){ return r.json(); }).then(function(j){
+    if(!j||!j.code){ setStatus('السيرفر مش راجع كود'); return; }
+    connect(String(j.code),'host');
+  }).catch(function(){ setStatus('السيرفر مش متاح — هتكمل لعب فردي'); });
+}
+function join(code){ connect(code,'join'); }
+function leave(showMsg){
+  if(NET2.ws){ try{ NET2.ws.onclose=null; NET2.ws.close(); }catch(e){} }
+  NET2.ws=null; NET2.on=false; NET2.players=[]; NET2.ghosts={}; NET2.host=false; NET2.code='';
+  clearInterval(NET2.pingIv);
+  paint();
+  if(showMsg){ closePanel(); HUB.toast('رجعنا للعب الفردي'); }
+}
+
+/* ---------- frames from the server ---------- */
+function onMsg(m){
+  if(m.t==='welcome'){
+    NET2.id=(m.you&&m.you.id)||''; NET2.host=!!(m.you&&m.you.host);
+    NET2.code=(m.room&&m.room.code)||NET2.code;
+    if(m.players) setRoster(m.players);
+    paint();
+  }else if(m.t==='players'){
+    if(m.players) setRoster(m.players);
+    paint();
+  }else if(m.t==='joined'){
+    if(m.player) HUB.feedPush('<b>'+esc(m.player.name)+'</b> دخل الغرفة');
+    paint();
+  }else if(m.t==='left'){
+    if(m.id) delete NET2.ghosts[m.id];
+    HUB.feedPush('<b>'+esc(m.name||'لاعب')+'</b> خرج');
+    paint();
+  }else if(m.t==='pos'){
+    if(m.id && m.id!==NET2.id) NET2.ghosts[m.id]={x:+m.x||0,y:+m.y||0,z:+m.z||0,ry:+m.ry||0,t:performance.now()};
+  }else if(m.t==='mode'){
+    /* 'hide' just means a round is running; the real mode comes in the marked chat frame */
+  }else if(m.t==='start'){
+    if(!NET2.host){
+      var id=HUB.mode;
+      HUB.toast('الروند بدأ');
+      HUB.startRound(id);
+    }
+  }else if(m.t==='result'){
+    if(m.winner) HUB.feedPush('كسب الروند: <b>'+esc(m.winner)+'</b>');
+  }else if(m.t==='system'){
+    if(m.text && m.text.indexOf('\u00a7mode:')>=0){
+      var mid=m.text.slice(m.text.indexOf('\u00a7mode:')+6).trim();
+      if(M.byId[mid]){ HUB.mode=mid; if(window.__hubPick) window.__hubPick(mid,false); }
+      return;
+    }
+    if(m.text) HUB.feedPush(esc(m.text));
+  }else if(m.t==='error'){
+    setStatus(m.message||'مشكلة في الغرفة');
+  }
+}
+function setRoster(list){
+  NET2.players=list.map(function(p){ return {id:p.id,name:p.name,host:!!p.host}; });
+  /* build a body for every new player so a ghost is never a missing mesh */
+  for(var i=0;i<list.length;i++){
+    var p=list[i];
+    if(p.id===NET2.id) continue;
+    if(!NET2.meshes[p.id]){
+      var src=KID_CHARS[(i+1)%KID_CHARS.length];
+      try{ NET2.meshes[p.id]=buildCharacter(Object.assign({},src,{h:1.02,g:1.0})); }catch(e){}
+    }
+  }
+}
+
+/* ---------- what the round needs ---------- */
+HUB.netStart=function(){
+  if(!NET2.on||!NET2.host) return false;
+  /* the server only knows lobby/hide/seek/over, so the game mode rides in a chat frame
+     with a marker the client hides from the feed */
+  try{ NET2.ws.send(JSON.stringify({t:'mode',mode:'hide'})); }catch(e){}
+  try{ NET2.ws.send(JSON.stringify({t:'say',text:'\u00a7mode:'+HUB.mode})); }catch(e){}
+  try{ NET2.ws.send(JSON.stringify({t:'start'})); }catch(e){}
+  return true;
+};
+HUB.netAlive=function(){ return NET2.on && NET2.players.length>1; };
+HUB.netTick=function(dt){
+  if(!NET2.on||!NET2.ws) return;
+  var now=performance.now();
+  if(now-NET2.lastPos>125 && HUB.state==='round' && HUB.round && HUB.round.chars && HUB.round.chars[0]){
+    NET2.lastPos=now;
+    var c=HUB.round.chars[0];
+    try{ NET2.ws.send(JSON.stringify({t:'pos',x:+c.x.toFixed(2),y:+c.y.toFixed(2),z:+c.z.toFixed(2),ry:+(c.rotY||0).toFixed(2)})); }catch(e){}
+  }
+};
+/* the ghosts of everybody else, drawn in the arena */
+HUB.netDrawGhosts=function(){
+  if(!NET2.on) return;
+  var now=performance.now();
+  for(var id in NET2.ghosts){
+    var g=NET2.ghosts[id];
+    if(now-g.t>4000) continue;
+    var mesh=NET2.meshes[id];
+    if(!mesh) continue;
+    var ph=(now*0.004)%1;
+    drawCharacter(mesh,g.x,g.y,g.z,g.ry,ph,0,0);
+  }
+};
+HUB.netResult=function(winner){
+  if(!NET2.on||!NET2.host) return;
+  try{ NET2.ws.send(JSON.stringify({t:'result',winner:winner||'',detail:''})); }catch(e){}
+};
+
+HUB.netConnect=connect; HUB.netHost=host; HUB.netLeave=leave; HUB.netPaint=paint;
+
+/* ---------- ui wiring ---------- */
+(function wire(){
+  var b=el('hubNetBtn');
+  if(b){
+    /* the lobby's own online button opens this panel instead of the old peerjs screen */
+    b.addEventListener('click',function(ev){ ev.stopImmediatePropagation(); openPanel(); },true);
+  }
+  var c=el('hnClose');
+  if(c) c.addEventListener('click',closePanel);
+  if(HUB.el && HUB.el.start){
+    HUB.el.start.addEventListener('click',function(ev){
+      if(!NET2.on) return;
+      if(!NET2.host){ ev.stopImmediatePropagation(); HUB.toast('مستني الهوست يبدأ'); return; }
+      HUB.netStart();
+    },true);
+  }
+  setTimeout(paint,0);
+})();
 })();
 
 
@@ -8216,6 +8480,109 @@ M.add({
 })();
 
 
+/* ---- parkour.js ---- */
+/* mode: Parkour — a chain of platforms over the void. Reach the last one. */
+(function(){
+var M=window.HUB_MODES, K=window.HUB_KIT; if(!M||!K) return;
+
+/* a shared course builder: a zig-zag of platforms with jumps you can actually make
+   (a jump clears about 3 m across and 0.8 m up at run speed) */
+function buildCourse(ctx,opts){
+  var A=ctx.A, n=opts.n||11, gap=opts.gap||2.5, w=opts.w||2.9, rise=opts.rise||0.34;
+  var z0=(opts.z0===undefined?0:opts.z0);
+  var pts=[];
+  for(var i=0;i<n;i++){
+    var z=z0-i*(w+gap);
+    var x=Math.sin(i*1.05)*(opts.side===undefined?2.6:opts.side);
+    var top=1.0+i*rise;
+    var p=ctx.addPlat(x,z,w,w,top,top-1.1,i===0?C('#cfc7b0'):(i===n-1?C('#69b96a'):C('#b9b3a6')));
+    p.idx=i;
+    pts.push(p);
+  }
+  /* the goal pad is a bit bigger so landing on it is a reward, not a coin flip */
+  var goal=pts[pts.length-1];
+  goal.w=w+1.4; goal.d=w+1.4;
+  /* the first pad is big: he needs somewhere to stand and look before the first jump */
+  pts[0].w=w+2.6; pts[0].d=w+2.6;
+  return pts;
+}
+
+function botCourse(c,dt,ctx,pts){
+  c.ai=c.ai||{i:0,t:0};
+  var i=Math.min(pts.length-1,Math.max(0,c.ai.i));
+  var t=pts[i];
+  if(!t||!t.alive){ c.ai.i=i+1; return; }
+  var dx=t.x-c.x, dz=t.z-c.z, d=Math.hypot(dx,dz);
+  if(d<0.6){ c.ai.i=Math.min(pts.length-1,i+1); K.step(ctx.A,c,dt,0,0,0,false); return; }
+  var jump=(c.onGround && d<2.9);
+  K.step(ctx.A,c,dt,dx,dz,(d>3?K.KIT.RUN:K.KIT.WALK),jump);
+}
+
+function register(id,ord,ar,en,desc,opts){
+  M.add({
+    id:id, ord:ord, ar:ar, en:en, ic:'steps', kind:'arena', play:(opts.play!==false), team:false,
+    limit:opts.limit||120, hazard:'void', arena:opts.arena||20,
+    sky:[0.22,0.26,0.40], fog:0.10,
+    desc:desc,
+    build:function(A,ctx){
+      A.hazard='void';
+      A.cam={orbit:{dist:0,height:0}};   /* replaced below: the course is followed, not orbited */
+      A.cam=null;
+      A.pts=buildCourse(ctx,opts);
+      /* the course is long: the arena box has to hold all of it, or the clamp stops him mid-air */
+      var last=A.pts[A.pts.length-1];
+      A.A=Math.max(Math.abs(last.z),Math.abs(last.x))+6;
+      A.blink=!!opts.blink;
+      if(A.blink){
+        for(var i=1;i<A.pts.length-1;i++){ A.pts[i].phase=(i%3)*0.9; A.pts[i].blinking=true; }
+      }
+      var n=ctx.chars.length;
+      ctx.chars.forEach(function(c,ix){
+        var p=A.pts[Math.min(A.pts.length-1,ix)];
+        c.x=p.x+ (ix?0.5:-0.4); c.z=p.z; c.spawnY=p.top+0.02; c.ai={i:Math.min(A.pts.length-1,ix+1),t:0};
+      });
+    },
+    tick:function(dt,ctx){
+      var A=ctx.A, cs=ctx.chars, i;
+      if(A.blink){
+        for(i=0;i<A.pts.length;i++){
+          var p=A.pts[i];
+          if(!p.blinking) continue;
+          p.t2=(p.t2||0)+dt;
+          var on=((p.t2+p.phase)%3.4)<2.1;
+          if(on!==p.alive){ p.alive=on; K.rebuild(A); }
+        }
+      }
+      for(i=1;i<cs.length;i++){
+        var c=cs[i];
+        if(c.out) continue;
+        botCourse(c,dt,ctx,A.pts);
+        if(c.z<=A.pts[A.pts.length-1].z+0.4 && Math.abs(c.x-A.pts[A.pts.length-1].x)<2.2){
+          c.finished=true;
+          ctx.rankBy(function(q){ return q.finished?1000:q.z; });
+          ctx.feed('<b>'+c.name+'</b> خلّص الكورس');
+          ctx.finish(); return;
+        }
+      }
+      var me=cs[0];
+      if(!me.out){
+        var g=A.pts[A.pts.length-1];
+        if(me.z<=g.z+0.4 && Math.abs(me.x-g.x)<2.2){
+          me.finished=true;
+          ctx.rankBy(function(q){ return q.finished?1000:q.z; });
+          ctx.finish(); return;
+        }
+      }
+      ctx.hud(A.blink?'المنصات بتختفي وترجع':'وصل لآخر منصة');
+    }
+  });
+}
+
+register('parkour',6,'باركور','Parkour','اقفز من منصة لمنصة ووصل لآخر واحدة قبل الوقت.',{n:11,gap:1.7,play:false});
+register('obstcourse',11,'كورس عوائق','Obstacle Course','كورس أطول ومنصات بتختفي وترجع — عدّيها كلها.',{n:13,gap:1.9,side:2.6,blink:true,limit:130,play:false});
+})();
+
+
 /* ---- sumo.js ---- */
 /* mode: Sumo — one platform, everybody pushes, the last one still up wins. */
 (function(){
@@ -8230,7 +8597,7 @@ M.add({
     var ring=C('#e8dfc8'), ring2=C('#d6cbae'), mid=C('#c7bb9c');
     /* the ring: a disc of stone with a lighter rim */
     /* one rig that always holds the whole ring: the camera orbits the middle of the arena */
-    A.cam={orbit:{dist:9.4,height:9.6,look:0.4}};
+    A.cam={orbit:{dist:5.8,height:6.2,look:0.45}};
     var p1=ctx.addPlat(0,0,11.6,11.6,1.00,0.10,mid); p1.round=true;
     var p2=ctx.addPlat(0,0,13.6,13.6,0.92,0.20,ring2); p2.round=true;
     var p3=ctx.addPlat(0,0,15.2,15.2,0.84,0.30,ring); p3.round=true;
@@ -8241,7 +8608,7 @@ M.add({
     var baseYaw=input.camYaw||0;
     ctx.chars.forEach(function(c,i){
       var a=(baseYaw+Math.PI)+ (i/n-0.5)*TAU*0.8;
-      c.x=Math.cos(a)*4.2; c.z=Math.sin(a)*4.2; c.spawnY=1.02;
+      c.x=Math.cos(a)*2.3; c.z=Math.sin(a)*2.3; c.spawnY=1.02;
       c.pushX=0; c.pushZ=0; c.pushT=0;
     });
   },

@@ -1,7 +1,7 @@
 /* DUM GAME — offline shell.
    The whole game is one HTML file, so precaching the page, the manifest and the two icons is
    the entire app. Bump CACHE with every build. */
-const CACHE = 'dum-game-v105';
+const CACHE = 'dum-game-v106';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

@@ -427,7 +427,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
   .mapPill{font-size:11px;padding:6px 11px}
 
 
-/* ===== v105 hub ===== */
+/* ===== v106 hub ===== */
 /* ============================================================
    v100 — the hub: lobby, mode rotation, results, in-round hud
    every rule here is additive; nothing above it is touched
@@ -7105,7 +7105,7 @@ function micHookPeer(pc){
 
 
 
-/* ================= v105 hub ================= */
+/* ================= v106 hub ================= */
 /* ============================================================
    v100 — the arena kit
    everything the arena modes share: platforms, physics, camera, drawing.
@@ -8489,24 +8489,25 @@ M.add({
 (function(){
 var M=window.HUB_MODES, K=window.HUB_KIT; if(!M||!K) return;
 
-/* a shared course builder: a zig-zag of platforms with jumps you can actually make
-   (a jump clears about 3 m across and 0.8 m up at run speed) */
+/* a shared course builder: a staircase of pads that actually join up.
+   The engine lets a walker step up 0.30 m, so pads overlap slightly and rise 0.28:
+   nothing has to be jumped to keep going, and the danger is the sides, not the seams. */
 function buildCourse(ctx,opts){
-  var A=ctx.A, n=opts.n||11, gap=opts.gap||2.5, w=opts.w||2.9, rise=opts.rise||0.34;
+  var A=ctx.A, n=opts.n||11, w=opts.w||2.9, rise=opts.rise||0.28;
   var z0=(opts.z0===undefined?0:opts.z0);
+  var step=(w-0.35);                 /* pads overlap by 35 cm */
+  var side=(opts.side===undefined?1.0:opts.side);
   var pts=[];
   for(var i=0;i<n;i++){
-    var z=z0-i*(w+gap);
-    var x=Math.sin(i*1.05)*(opts.side===undefined?2.6:opts.side);
+    var z=z0-i*step;
+    var x=Math.sin(i*1.05)*side;
     var top=1.0+i*rise;
     var p=ctx.addPlat(x,z,w,w,top,top-1.1,i===0?C('#cfc7b0'):(i===n-1?C('#69b96a'):C('#b9b3a6')));
     p.idx=i;
     pts.push(p);
   }
-  /* the goal pad is a bit bigger so landing on it is a reward, not a coin flip */
   var goal=pts[pts.length-1];
   goal.w=w+1.4; goal.d=w+1.4;
-  /* the first pad is big: he needs somewhere to stand and look before the first jump */
   pts[0].w=w+2.6; pts[0].d=w+2.6;
   return pts;
 }
@@ -8515,12 +8516,11 @@ function botCourse(c,dt,ctx,pts){
   c.ai=c.ai||{i:0,t:0};
   var i=Math.min(pts.length-1,Math.max(0,c.ai.i));
   var t=pts[i];
-  if(!t||!t.alive){ c.ai.i=i+1; return; }
+  if(!t){ c.ai.i=i+1; return; }
+  if(!t.alive){ K.step(ctx.A,c,dt,0,0,0,false); return; }   /* pad is blinking: wait for it */
   var dx=t.x-c.x, dz=t.z-c.z, d=Math.hypot(dx,dz);
-  if(d<0.6){ c.ai.i=Math.min(pts.length-1,i+1); K.step(ctx.A,c,dt,0,0,0,false); return; }
-  /* a jump only carries if he is running: walking off the edge is what dropped every bot */
-  var jump=(c.onGround && d<3.0);
-  K.step(ctx.A,c,dt,dx,dz,(d>1.2?K.KIT.RUN:K.KIT.WALK),jump);
+  if(d<0.7){ c.ai.i=Math.min(pts.length-1,i+1); K.step(ctx.A,c,dt,0,0,0,false); return; }
+  K.step(ctx.A,c,dt,dx,dz,(d>1.4?K.KIT.RUN:K.KIT.WALK),false);
 }
 
 function register(id,ord,ar,en,desc,opts){
@@ -8584,8 +8584,8 @@ function register(id,ord,ar,en,desc,opts){
   });
 }
 
-register('parkour',6,'باركور','Parkour','اقفز من منصة لمنصة ووصل لآخر واحدة قبل الوقت.',{n:11,gap:1.7});
-register('obstcourse',11,'كورس عوائق','Obstacle Course','كورس أطول ومنصات بتختفي وترجع — عدّيها كلها.',{n:13,gap:1.9,side:2.6,blink:true,limit:130});
+register('parkour',6,'باركور','Parkour','اطلع السلّم لمنصة الآخر قبل الوقت — ولو وقعت برّه خلاص.',{n:11});
+register('obstcourse',11,'كورس عوائق','Obstacle Course','كورس أطول ومنصات بتختفي وترجع — عدّيها كلها.',{n:13,side:1.2,blink:true,limit:130});
 })();
 
 
@@ -8603,18 +8603,18 @@ M.add({
     var ring=C('#e8dfc8'), ring2=C('#d6cbae'), mid=C('#c7bb9c');
     /* the ring: a disc of stone with a lighter rim */
     /* one rig that always holds the whole ring: the camera orbits the middle of the arena */
-    A.cam={orbit:{dist:6.6,height:6.9,look:0.45}};
-    var p1=ctx.addPlat(0,0,11.6,11.6,1.00,0.10,mid); p1.round=true;
-    var p2=ctx.addPlat(0,0,13.6,13.6,0.92,0.20,ring2); p2.round=true;
-    var p3=ctx.addPlat(0,0,15.2,15.2,0.84,0.30,ring); p3.round=true;
+    A.cam={orbit:{dist:7.2,height:7.2,look:0.5}};
+    var p1=ctx.addPlat(0,0,7.2,7.2,1.00,0.10,mid); p1.round=true;
+    var p2=ctx.addPlat(0,0,8.6,8.6,0.92,0.20,ring2); p2.round=true;
+    var p3=ctx.addPlat(0,0,9.8,9.8,0.84,0.30,ring); p3.round=true;
     A.extra=null;
     var n=ctx.chars.length;
     /* everyone starts on the far side of the ring, so the camera behind the player sees
        the whole field on the first frame */
     var baseYaw=input.camYaw||0;
     ctx.chars.forEach(function(c,i){
-      var a=(baseYaw+Math.PI)+ (i/n-0.5)*TAU*0.8;
-      c.x=Math.cos(a)*2.3; c.z=Math.sin(a)*2.3; c.spawnY=1.02;
+      var a=(baseYaw+Math.PI)+ (i/n)*TAU;
+      c.x=Math.cos(a)*2.6; c.z=Math.sin(a)*2.6; c.spawnY=1.02;
       c.pushX=0; c.pushZ=0; c.pushT=0;
     });
   },
@@ -8658,6 +8658,11 @@ M.add({
           a.pushX=(a.pushX||0)-nx*push*(fb/(fa+fb)); a.pushZ=(a.pushZ||0)-nz*push*(fb/(fa+fb));
           b.pushT=0.26; a.pushT=0.26; a.cool=0.30; b.cool=0.30;
           if(b.me){ try{ shakeCam(0.25); }catch(e){} }
+        }
+        /* bodies never stand inside each other: hard separation, no matter what the shove did */
+        if(dd>0.001 && dd<0.66){
+          var sx=(0.66-dd)*0.5, ux=ddx/dd, uz=ddz/dd;
+          a.x-=ux*sx; a.z-=uz*sx; b.x+=ux*sx; b.z+=uz*sx;
         }
       }
     }

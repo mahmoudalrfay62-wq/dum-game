@@ -427,7 +427,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
   .mapPill{font-size:11px;padding:6px 11px}
 
 
-/* ===== v108 hub ===== */
+/* ===== v109 hub ===== */
 /* ============================================================
    v100 — the hub: lobby, mode rotation, results, in-round hud
    every rule here is additive; nothing above it is touched
@@ -7110,7 +7110,7 @@ function micHookPeer(pc){
 
 
 
-/* ================= v108 hub ================= */
+/* ================= v109 hub ================= */
 /* ============================================================
    v100 — the arena kit
    everything the arena modes share: platforms, physics, camera, drawing.
@@ -8373,6 +8373,70 @@ M.add({
 })();
 
 
+/* ---- collect.js ---- */
+/* mode: Collect — gems all over the floor. Grab the most before the clock runs out. */
+(function(){
+var M=window.HUB_MODES, K=window.HUB_KIT; if(!M||!K) return;
+
+M.add({
+  id:'collect', ord:16, ar:'اجمع', en:'Collect', ic:'gem', kind:'arena', play:true, team:false,
+  limit:60, hazard:'void', arena:14, sky:[0.10,0.12,0.18], fog:0.12,
+  desc:'جواهر مرمية في الساحة — اللي يجمع أكتر قبل الوقت يكسب.',
+  build:function(A,ctx){
+    A.hazard='void';
+    ctx.addPlat(0,0,30,30,0.60,0.0,C('#8e8878'));
+    ctx.addPlat(0,0,32,32,0.52,-0.9,C('#6d675b'));
+    A.gems=[]; A.score={}; A.spawnT=0;
+    var n=ctx.chars.length;
+    ctx.chars.forEach(function(c,i){
+      var a=i/n*TAU;
+      c.x=Math.cos(a)*3.0; c.z=Math.sin(a)*3.0; c.spawnY=0.62;
+      c.ai={t:0};
+      A.score[c.name]=0;
+    });
+    for(var k=0;k<14;k++) A.gems.push({x:(Math.random()-0.5)*17, z:(Math.random()-0.5)*17, y:0.9, ph:Math.random()*6});
+  },
+  tick:function(dt,ctx){
+    var A=ctx.A, cs=ctx.chars, me=cs[0], i, c;
+    A.spawnT-=dt;
+    if(A.spawnT<=0 && A.gems.length<16){
+      A.spawnT=1.1;
+      A.gems.push({x:(Math.random()-0.5)*17, z:(Math.random()-0.5)*17, y:0.9, ph:Math.random()*6});
+    }
+    /* pick up */
+    for(i=A.gems.length-1;i>=0;i--){
+      var g=A.gems[i];
+      for(var j=0;j<cs.length;j++){
+        var v=cs[j]; if(v.out) continue;
+        if(Math.hypot(v.x-g.x,v.z-g.z)<1.1){
+          A.score[v.name]=(A.score[v.name]||0)+1;
+          A.gems.splice(i,1);
+          if(v.me){ try{ sfx('coin'); }catch(e){} }
+          break;
+        }
+      }
+    }
+    /* bots head for the nearest gem */
+    for(i=1;i<cs.length;i++){
+      c=cs[i]; if(c.out) continue;
+      var best=null,bd=1e9;
+      for(var k=0;k<A.gems.length;k++){ var d=Math.hypot(A.gems[k].x-c.x,A.gems[k].z-c.z); if(d<bd){bd=d;best=A.gems[k];} }
+      if(best) K.step(A,c,dt,best.x-c.x,best.z-c.z,K.KIT.RUN,false);
+      else K.step(A,c,dt,0,0,0,false);
+    }
+    A.extra=function(){
+      for(var k=0;k<A.gems.length;k++){
+        var q=A.gems[k], yy=q.y+Math.sin(performance.now()*0.003+q.ph)*0.12;
+        bindMesh(boxBuf);
+        flat(boxBuf,m4s(q.x,yy,q.z,0.85,0.85,0.85),[0.35,0.85,0.95]);
+      }
+    };
+    ctx.hud('جمعت: ' + (A.score[me.name]||0) + ' · ' + A.gems.length + ' فاضلين');
+  }
+});
+})();
+
+
 /* ---- greenlight.js ---- */
 /* mode: Red Light Green Light — run on green, freeze on red. */
 (function(){
@@ -8900,6 +8964,163 @@ function register(id,ord,ar,en,desc,opts){
 
 register('parkour',6,'باركور','Parkour','اطلع السلّم لمنصة الآخر قبل الوقت — ولو وقعت برّه خلاص.',{n:11});
 register('obstcourse',11,'كورس عوائق','Obstacle Course','كورس أطول ومنصات بتختفي وترجع — عدّيها كلها.',{n:13,side:1.2,blink:true,limit:130});
+})();
+
+
+/* ---- shoot.js ---- */
+/* mode: Shoot Range — cans pop up around the range. Hit as many as you can. */
+(function(){
+var M=window.HUB_MODES, K=window.HUB_KIT; if(!M||!K) return;
+
+M.add({
+  id:'shoot', ord:13, ar:'ميدان الرمي', en:'Shoot Range', ic:'target', kind:'arena', play:true, team:false,
+  limit:60, hazard:'void', arena:13, sky:[0.13,0.12,0.10], fog:0.10,
+  desc:'علب بتطلع من الأرض — اضرب أكتر عدد قبل الوقت ما يخلص.',
+  build:function(A,ctx){
+    A.hazard='void';
+    ctx.addPlat(0,0,26,26,0.60,0.0,C('#8d8676'));
+    ctx.addPlat(0,0,28,28,0.52,-0.9,C('#6c665a'));
+    A.cans=[]; A.spawnT=0.6; A.hits={};
+    var n=ctx.chars.length;
+    ctx.chars.forEach(function(c,i){
+      var a=i/n*TAU;
+      c.x=Math.cos(a)*4.0; c.z=Math.sin(a)*4.0; c.spawnY=0.62;
+      c.ai={t:1.0+Math.random()};
+      A.hits[c.name]=0;
+    });
+  },
+  tick:function(dt,ctx){
+    var A=ctx.A, cs=ctx.chars, me=cs[0], i, c;
+    A.spawnT-=dt;
+    if(A.spawnT<=0 && A.cans.length<10){
+      A.spawnT=0.30+Math.random()*0.25;
+      /* cans pop up in front of the player, never behind his back */
+      var fy=((window.HUB.in&&HUB.in.camYaw)||0), fx2=-Math.sin(fy), fz2=-Math.cos(fy), rx2=-fz2, rz2=fx2;
+      var ahead=4+Math.random()*8, side=(Math.random()-0.5)*12;
+      var cx=me.x+fx2*ahead+rx2*side, cz=me.z+fz2*ahead+rz2*side;
+      cx=Math.max(-12,Math.min(12,cx)); cz=Math.max(-12,Math.min(12,cz));
+      A.cans.push({x:cx, z:cz, y:0.9, life:3.4, up:0});
+    }
+    for(i=A.cans.length-1;i>=0;i--){ var q=A.cans[i]; q.life-=dt; q.up=Math.min(1,q.up+dt*4); if(q.life<=0) A.cans.splice(i,1); }
+    /* the player shoots with the jump button, at whatever he is facing */
+    if(!me.out && HUB.wantJump>0){
+      HUB.wantJump=0;
+      var fy2=((window.HUB.in&&HUB.in.camYaw)||0), fx=-Math.sin(fy2), fz=-Math.cos(fy2), best=-1, bd=1e9;
+      for(i=0;i<A.cans.length;i++){
+        var v=A.cans[i], dx=v.x-me.x, dz=v.z-me.z, d=Math.hypot(dx,dz);
+        if(d>13||d<0.2) continue;
+        if((dx*fx+dz*fz)/d<0.55) continue;
+        if(d<bd){ bd=d; best=i; }
+      }
+      if(best>=0){ A.hits[me.name]=(A.hits[me.name]||0)+1; A.cans.splice(best,1); try{ sfx('hit'); }catch(e){} }
+      else { try{ sfx('miss'); }catch(e){} }
+    }
+    for(i=1;i<cs.length;i++){
+      c=cs[i]; if(c.out) continue;
+      c.ai.t-=dt;
+      if(c.ai.t<=0 && A.cans.length && Math.random()<0.55){
+        c.ai.t=1.6+Math.random()*1.0;
+        A.hits[c.name]=(A.hits[c.name]||0)+1;
+        A.cans.splice((Math.random()*A.cans.length)|0,1);
+      } else if(c.ai.t<=0){ c.ai.t=0.9; }
+      K.step(A,c,dt,Math.cos(c.ai.t*2.1),Math.sin(c.ai.t*2.1),K.KIT.WALK,false);
+    }
+    A.extra=function(){
+      for(var k=0;k<A.cans.length;k++){
+        var b=A.cans[k], s=0.55*b.up;
+        bindMesh(boxBuf);
+        flat(boxBuf,m4s(b.x,b.y+b.up*0.5,b.z,s*1.1,s*1.5,s*1.1),[0.93,0.78,0.35]);
+      }
+    };
+    ctx.hud('ضرباتك: ' + (A.hits[me.name]||0));
+  }
+});
+})();
+
+
+/* ---- snow.js ---- */
+/* mode: Snow Fight — three hits and you are out. Throw with the jump button. */
+(function(){
+var M=window.HUB_MODES, K=window.HUB_KIT; if(!M||!K) return;
+
+M.add({
+  id:'snow', ord:14, ar:'معركة تلج', en:'Snow Fight', ic:'snow', kind:'arena', play:true, team:false,
+  limit:90, hazard:'void', arena:14, sky:[0.10,0.13,0.20], fog:0.16,
+  desc:'٣ ضربات وتخرج. ارمي اللي قدامك بكرة التلج.',
+  build:function(A,ctx){
+    A.hazard='void';
+    ctx.addPlat(0,0,30,30,0.70,0.0,C('#e8eef6'));
+    ctx.addPlat(0,0,32,32,0.62,-0.9,C('#cfd8e4'));
+    /* a few walls to duck behind */
+    var walls=[[-6,-4,4.5,1.6],[6,4,4.5,1.6],[0,-9,1.6,4.5],[0,9,1.6,4.5]];
+    for(var i=0;i<walls.length;i++){ var w=walls[i]; ctx.addPlat(w[0],w[1],w[2],w[3],2.2,0.70,C('#b9c6d6')); }
+    A.balls=[]; A.hp={};
+    var n=ctx.chars.length;
+    ctx.chars.forEach(function(c,i){
+      var a=i/n*TAU;
+      c.x=Math.cos(a)*6; c.z=Math.sin(a)*6; c.spawnY=0.72;
+      c.ai={t:1.2+Math.random()*0.8};
+      A.hp[c.name]=3;
+    });
+  },
+  tick:function(dt,ctx){
+    var A=ctx.A, cs=ctx.chars, me=cs[0], i, c;
+    function throwAt(from,tx,tz){
+      A.balls.push({x:from.x,y:1.2,z:from.z,tx:tx,tz:tz,t:0,own:from.name});
+    }
+    /* the player throws at the nearest body in front of him */
+    if(!me.out && HUB.wantJump>0){
+      HUB.wantJump=0;
+      var fy=((window.HUB.in&&HUB.in.camYaw)||0), fx=-Math.sin(fy), fz=-Math.cos(fy), best=null, bd=1e9;
+      for(i=1;i<cs.length;i++){
+        c=cs[i]; if(c.out) continue;
+        var dx=c.x-me.x, dz=c.z-me.z, d=Math.hypot(dx,dz);
+        if(d>12||d<0.3) continue;
+        if((dx*fx+dz*fz)/d<0.4) continue;
+        if(d<bd){ bd=d; best=c; }
+      }
+      if(best) throwAt(me,best.x,best.z); else try{ sfx('miss'); }catch(e){}
+    }
+    for(i=1;i<cs.length;i++){
+      c=cs[i]; if(c.out) continue;
+      c.ai.t-=dt;
+      if(c.ai.t<=0){
+        c.ai.t=1.3+Math.random()*0.9;
+        var tgt=null, td=1e9;
+        for(var j=0;j<cs.length;j++){ if(j===i||cs[j].out) continue; var dd=Math.hypot(cs[j].x-c.x,cs[j].z-c.z); if(dd<td){td=dd;tgt=cs[j];} }
+        if(tgt&&td<13) throwAt(c,tgt.x,tgt.z);
+      }
+      /* bots drift toward whoever is closest but keep some distance */
+      var near=null, nd=1e9;
+      for(var k=0;k<cs.length;k++){ if(k===i||cs[k].out) continue; var d2=Math.hypot(cs[k].x-c.x,cs[k].z-c.z); if(d2<nd){nd=d2;near=cs[k];} }
+      if(near) K.step(A,c,dt,(near.x-c.x)*(nd>6?1:-1),(near.z-c.z)*(nd>6?1:-1),K.KIT.WALK,false);
+      else K.step(A,c,dt,0,0,0,false);
+    }
+    /* balls fly and land */
+    for(i=A.balls.length-1;i>=0;i--){
+      var b=A.balls[i];
+      b.t+=dt*2.4;
+      b.x+=(b.tx-b.x)*Math.min(1,dt*6); b.z+=(b.tz-b.z)*Math.min(1,dt*6);
+      b.y=1.2+Math.sin(Math.min(Math.PI,b.t))*1.1;
+      if(b.t>=1){
+        for(var m=0;m<cs.length;m++){
+          var v=cs[m]; if(v.out) continue;
+          if(Math.hypot(v.x-b.tx,v.z-b.tz)<1.3){
+            A.hp[v.name]=(A.hp[v.name]||3)-1;
+            if(A.hp[v.name]<=0){ ctx.out(v,'ضربته كرة تلج'); ctx.feed('<b>'+v.name+'</b> خرج من المعركة'); }
+            else if(v.me){ try{ shakeCam(0.18); }catch(e){} }
+            break;
+          }
+        }
+        A.balls.splice(i,1);
+      }
+    }
+    A.extra=function(){
+      for(var k=0;k<A.balls.length;k++){ var b2=A.balls[k]; bindMesh(boxBuf); flat(boxBuf,m4s(b2.x,b2.y,b2.z,0.32,0.32,0.32),[0.98,0.99,1.0]); }
+    };
+    ctx.hud('قلبك: ' + (A.hp[me.name]||0) + ' · ' + ctx.aliveN() + ' عايشين');
+  }
+});
 })();
 
 

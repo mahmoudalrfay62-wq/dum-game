@@ -427,7 +427,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
   .mapPill{font-size:11px;padding:6px 11px}
 
 
-/* ===== v101 hub ===== */
+/* ===== v102 hub ===== */
 /* ============================================================
    v100 — the hub: lobby, mode rotation, results, in-round hud
    every rule here is additive; nothing above it is touched
@@ -524,7 +524,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
 #hoCard{background:var(--cream);border:2px solid var(--line);border-radius:20px;box-shadow:0 12px 34px #0009;
   width:520px;max-height:100%;display:flex;gap:10px;padding:11px 13px;color:var(--ink)}
 #hoMain{flex:1 1 auto;display:flex;flex-direction:column;min-width:0;text-align:center}
-#hoBadge{font-size:30px;line-height:1}
+#hoBadge{line-height:0;display:flex;justify-content:center;align-items:center;height:36px}
 #hoTitle{margin:1px 0 2px;font-size:19px;font-weight:900;color:var(--ink)}
 #hoMode{font-size:9.5px;font-weight:900;color:var(--orange2);direction:ltr;text-align:center}
 #hoStats{display:flex;gap:6px;justify-content:center;margin:7px 0}
@@ -7071,7 +7071,7 @@ function micHookPeer(pc){
 
 
 
-/* ================= v101 hub ================= */
+/* ================= v102 hub ================= */
 /* ============================================================
    v100 — the arena kit
    everything the arena modes share: platforms, physics, camera, drawing.
@@ -7188,13 +7188,15 @@ function draw(A,chars,dt){
   const asp=cv.width/Math.max(1,cv.height);
   const proj=m4persp(58*Math.PI/180,asp,0.08,190);
   const p=chars[0];
-  const yaw=input.camYaw, boom=KIT.camBoom;
+  const cam=A.cam||{};
+  const yaw=input.camYaw, boom=(cam.boom||KIT.camBoom);
+  const camH=(cam.height||KIT.camH), lookY=(cam.look===undefined?1.02:cam.look);
   camS.x=p.x+Math.sin(yaw)*boom;
   camS.z=p.z+Math.cos(yaw)*boom;
-  camS.y=p.y+KIT.camH;
+  camS.y=p.y+camH;
   camS.init=true;
   const pitch=(input.camPitch||0);
-  const view=m4lookAt(camS.x,camS.y,camS.z, p.x, p.y+1.02+Math.tan(pitch)*boom, p.z, 0,1,0);
+  const view=m4lookAt(camS.x,camS.y,camS.z, p.x, p.y+lookY+Math.tan(pitch)*boom, p.z, 0,1,0);
   _vpm=m4mul(proj,view);
   window.__cam={cx:+camS.x.toFixed(2),cy:+camS.y.toFixed(2),cz:+camS.z.toFixed(2),
                 tx:+p.x.toFixed(2),ty:+p.y.toFixed(2),tz:+p.z.toFixed(2),yaw:+yaw.toFixed(2)};
@@ -7776,7 +7778,16 @@ HUB.afterHide=function(win){
 function showResult(d){
   HUB.state='result';
   const e=HUB.el;
-  $('hoBadge').textContent=d.win?'🏆':(d.rank<=3?'🥈':'💀');
+  const BADGE={
+    trophy:'<path d="M8 3.5h8v4.2a4 4 0 0 1-8 0z"/><path d="M8 5H5.2v1.8A3 3 0 0 0 8 9.7M16 5h2.8v1.8A3 3 0 0 1 16 9.7"/><path d="M12 11.7v4.6M8.6 20.5h6.8M10 16.3h4l.7 4.2h-5.4z"/>',
+    medal:'<circle cx="12" cy="14.5" r="5.2"/><path d="M8.6 2.5l2.2 5M15.4 2.5l-2.2 5"/><path d="M12 12.2l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/>',
+    skull:'<path d="M6 11a6 6 0 1 1 12 0c0 2.2-1.1 3.3-1.9 4.2-.6.7-.6 1.5-.6 2.3H8.5c0-.8 0-1.6-.6-2.3C7.1 14.3 6 13.2 6 11z"/><circle cx="9.6" cy="11" r="1.5"/><circle cx="14.4" cy="11" r="1.5"/><path d="M9.5 20.5v-2M14.5 20.5v-2"/>'
+  };
+  const kind=d.win?'trophy':(d.rank<=3?'medal':'skull');
+  const bg=$('hoBadge');
+  if(bg) bg.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" '+
+    'stroke-linecap="round" stroke-linejoin="round" style="width:34px;height:34px;color:'+
+    (d.win?'#f2913f':(d.rank<=3?'#8fa3b5':'#9a8f80'))+'">'+BADGE[kind]+'</svg>';
   $('hoTitle').textContent=d.title;
   $('hoMode').textContent=HUB.round&&HUB.round.mode?HUB.round.mode.ar:'';
   $('hoRank').textContent=an(d.rank)+'/'+an(d.total);
@@ -7836,6 +7847,142 @@ HUB.tick=function(dt){ update(dt||1/60); render(dt||1/60); };
 setTimeout(function(){
   try{ boot(); }catch(e){ window.__hubBootErr=String(e&&e.stack||e); }
 },0);
+})();
+
+
+/* ---- blockparty.js ---- */
+/* mode: Block Party — a colour is called, be standing on it when the music stops. */
+(function(){
+var M=window.HUB_MODES, K=window.HUB_KIT; if(!M||!K) return;
+
+var COLORS=[{n:'أحمر',c:C('#e0674f')},{n:'أزرق',c:C('#6fa8e8')},{n:'أخضر',c:C('#69b96a')},{n:'أصفر',c:C('#ffe07a')}];
+var N=5, CELL=3.5, SIZE=3.25, TOP=0.60;
+
+M.add({
+  id:'blockparty', ord:8, ar:'حفلة المربعات', en:'Block Party', ic:'palette', kind:'arena',
+  play:true, team:false, limit:95, hazard:'void', arena:11, sky:[0.16,0.12,0.28], fog:0.12,
+  desc:'اللون بيتنادى — اقف على البلاطة اللي بلونه قبل ما الوقت يخلص.',
+  build:function(A,ctx){
+    A.hazard='void';
+    A.call=-1; A.phase='wait'; A.timer=3.0; A.pick=0;
+    var i,j;
+    for(i=0;i<N;i++) for(j=0;j<N;j++){
+      var ci=(i*2+j*3+i*j)%COLORS.length;
+      var p=ctx.addPlat((i-(N-1)/2)*CELL,(j-(N-1)/2)*CELL,SIZE,SIZE,TOP,TOP-0.8,COLORS[ci].c);
+      p.ci=ci;
+    }
+    var n=ctx.chars.length;
+    ctx.chars.forEach(function(c,ix){
+      var p=A.plats[(ix*5+7)%A.plats.length];
+      c.x=p.x; c.z=p.z; c.spawnY=TOP+0.02; c.tgt=null;
+    });
+  },
+  tick:function(dt,ctx){
+    var A=ctx.A, cs=ctx.chars, i;
+    A.timer-=dt;
+    if(A.phase==='wait'&&A.timer<=0){
+      A.phase='run'; A.timer=6.0;
+      A.call=(Math.random()*COLORS.length)|0;
+      ctx.feed('اللون: <b>'+COLORS[A.call].n+'</b>');
+      try{ sfx('found'); }catch(e){}
+      for(i=1;i<cs.length;i++) cs[i].tgt=null;
+    }else if(A.phase==='run'&&A.timer<=0){
+      A.phase='check'; A.timer=0.55;
+    }else if(A.phase==='check'&&A.timer<=0){
+      for(i=0;i<cs.length;i++){
+        var c=cs[i]; if(c.out) continue;
+        var p=c.plat;
+        if(!p||p.ci!==A.call) ctx.out(c,'وقف على اللون الغلط');
+      }
+      A.phase='wait'; A.timer=3.2; A.call=-1;
+      if(ctx.aliveN()<=1) ctx.finish();
+    }
+    /* bots: run to a tile of the called colour */
+    for(i=1;i<cs.length;i++){
+      var b=cs[i]; if(b.out) continue;
+      if(A.phase!=='run'){ K.step(A,b,dt,0,0,0,false); continue; }
+      if(!b.tgt||!b.tgt.alive||b.tgt.ci!==A.call){
+        var cand=[];
+        for(var q=0;q<A.plats.length;q++){
+          var t=A.plats[q];
+          if(t.alive&&t.ci===A.call) cand.push(t);
+        }
+        b.tgt=cand.length?cand[(Math.random()*cand.length)|0]:null;
+      }
+      if(!b.tgt){ K.step(A,b,dt,0,0,0,false); continue; }
+      var dx=b.tgt.x-b.x, dz=b.tgt.z-b.z;
+      var d=Math.hypot(dx,dz);
+      if(d<0.5){ K.step(A,b,dt,0,0,0,false); continue; }
+      var ahead=K.supportOf(A,b.x+dx/d*1.2,b.z+dz/d*1.2,b.y);
+      K.step(A,b,dt,dx,dz,(d>3?K.KIT.RUN:K.KIT.WALK), (b.onGround&&!ahead&&d>1.2));
+    }
+    ctx.hud(A.call<0?('اللون بعد '+Math.max(0,Math.ceil(A.timer))):('اللون: '+COLORS[A.call].n));
+  }
+});
+})();
+
+
+/* ---- blocksfall.js ---- */
+/* mode: Blocks Fall — blocks rain on the floor, dodge them and stay alive. */
+(function(){
+var M=window.HUB_MODES, K=window.HUB_KIT; if(!M||!K) return;
+
+var TOP=0.60;
+
+M.add({
+  id:'blocksfall', ord:7, ar:'مربعات بتقع', en:'Blocks Fall', ic:'cube', kind:'arena',
+  play:true, team:false, limit:85, hazard:'void', arena:13, sky:[0.20,0.14,0.10], fog:0.16,
+  desc:'مربعات بتنزل من فوق. اتجنبها وكن آخر واحد واقف.',
+  build:function(A,ctx){
+    A.hazard='void';
+    ctx.addPlat(0,0,24,24,TOP,TOP-0.9,C('#9c9384'));
+    ctx.addPlat(0,0,26,26,TOP-0.05,TOP-1.2,C('#7d7468'));
+    A.blocks=[]; A.spawnT=1.2;
+    var n=ctx.chars.length;
+    ctx.chars.forEach(function(c,i){
+      var a=i/n*TAU;
+      c.x=Math.cos(a)*5.5; c.z=Math.sin(a)*5.5; c.spawnY=TOP+0.02;
+    });
+  },
+  tick:function(dt,ctx){
+    var A=ctx.A, cs=ctx.chars, i;
+    A.spawnT-=dt;
+    var alive=cs.filter(function(c){return !c.out;});
+    if(A.spawnT<=0 && alive.length){
+      A.spawnT=Math.max(0.30,0.85-alive.length*0.03);
+      /* aim at somebody, but never exactly on top of the player's head */
+      var tgt=alive[(Math.random()*alive.length)|0];
+      var px=tgt.x+(Math.random()-0.5)*1.4, pz=tgt.z+(Math.random()-0.5)*1.4;
+      if(tgt.me && Math.random()<0.45){ px+=2.2*(Math.random()<0.5?-1:1); }
+      px=Math.max(-11,Math.min(11,px)); pz=Math.max(-11,Math.min(11,pz));
+      A.blocks.push({x:px,z:pz,y:15,vy:0,s:1.5,warn:0.7});
+    }
+    for(i=A.blocks.length-1;i>=0;i--){
+      var b=A.blocks[i];
+      if(b.warn>0){ b.warn-=dt; continue; }
+      b.vy+=22*dt; b.y-=b.vy*dt;
+      /* hit test: inside the block's footprint and below its underside */
+      for(var j=0;j<cs.length;j++){
+        var c=cs[j];
+        if(c.out) continue;
+        if(Math.abs(c.x-b.x)<b.s*0.75 && Math.abs(c.z-b.z)<b.s*0.75 && b.y< c.y+1.75 && b.y>c.y-0.3){
+          ctx.out(c,'ضربه المربع');
+        }
+      }
+      if(b.y<=TOP+0.75){ A.blocks.splice(i,1); }
+    }
+    /* draw the falling blocks */
+    A.extra=function(){
+      for(var k=0;k<A.blocks.length;k++){
+        var q=A.blocks[k];
+        var m=m4s(q.x,q.y,q.z,q.s,q.s,q.s);
+        flat(boxBuf,m,[0.92,0.35,0.28]);
+        bindMesh(boxBuf);
+      }
+    };
+    ctx.hud('المربعات بتقع');
+  }
+});
 })();
 
 
@@ -8051,24 +8198,28 @@ var M=window.HUB_MODES, K=window.HUB_KIT; if(!M||!K) return;
 
 M.add({
   id:'sumo', ord:4, ar:'سومو', en:'Sumo', ic:'sumo', kind:'arena', play:true, team:false,
-  limit:70, hazard:'void', arena:12, sky:[0.10,0.16,0.26], fog:0.10,
+  limit:70, hazard:'void', arena:9, sky:[0.10,0.16,0.26], fog:0.10,
   desc:'منصة واحدة فوق الهاوية. دزّ اللي قدامك برّه وكن آخر واحد واقف.',
   build:function(A,ctx){
     A.hazard='void';
     var ring=C('#e8dfc8'), ring2=C('#d6cbae'), mid=C('#c7bb9c');
     /* the ring: a disc of stone with a lighter rim */
-    ctx.addPlat(0,0,19,19,1.00,0.25,mid);
-    ctx.addPlat(0,0,21,21,0.90,0.40,ring2);
-    ctx.addPlat(0,0,22.6,22.6,0.80,0.55,ring);
+    A.cam={boom:4.6,height:6.6,look:0.15};
+    ctx.addPlat(0,0,12.4,12.4,1.00,0.25,mid);
+    ctx.addPlat(0,0,13.8,13.8,0.90,0.40,ring2);
+    ctx.addPlat(0,0,15.0,15.0,0.80,0.55,ring);
     /* a centre mark so the middle reads */
     var cb=new Builder();
     cb.box(0,1.06,0,2.2,0.10,2.2,C('#b7a988'));
     A.capMesh=cb.build();
     A.extra=function(){ flat(A.capMesh,WORLD_M); bindMesh(boxBuf); };
     var n=ctx.chars.length;
+    /* everyone starts on the far side of the ring, so the camera behind the player sees
+       the whole field on the first frame */
+    var baseYaw=input.camYaw||0;
     ctx.chars.forEach(function(c,i){
-      var a=i/n*TAU;
-      c.x=Math.cos(a)*4.6; c.z=Math.sin(a)*4.6; c.spawnY=1.02;
+      var a=(baseYaw+Math.PI)+ (i/n-0.5)*TAU*0.8;
+      c.x=Math.cos(a)*3.4; c.z=Math.sin(a)*3.4; c.spawnY=1.02;
       c.pushX=0; c.pushZ=0; c.pushT=0;
     });
   },
@@ -8115,7 +8266,7 @@ M.add({
         }
       }
     }
-    ctx.hud('دزّهم برّه');
+    ctx.hud('دزّه برّه');
   }
 });
 })();

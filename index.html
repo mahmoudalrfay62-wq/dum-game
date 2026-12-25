@@ -427,7 +427,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
   .mapPill{font-size:11px;padding:6px 11px}
 
 
-/* ===== v109 hub ===== */
+/* ===== v110 hub ===== */
 /* ============================================================
    v100 — the hub: lobby, mode rotation, results, in-round hud
    every rule here is additive; nothing above it is touched
@@ -7110,7 +7110,7 @@ function micHookPeer(pc){
 
 
 
-/* ================= v109 hub ================= */
+/* ================= v110 hub ================= */
 /* ============================================================
    v100 — the arena kit
    everything the arena modes share: platforms, physics, camera, drawing.
@@ -7647,6 +7647,8 @@ function prepArena(m){
     chars.push({me:false,name:k.name,ch:bc.ch,x:0,y:0,z:0,rotY:0,phase:0,v:0,
                 jvy:0,onGround:false,out:false,rank:0,plat:null,ai:{t:0,skill:0.7+Math.random()*0.3}});
   }
+  /* two teams: the player is always on the orange team */
+  if(m.team){ chars.forEach((c,i)=>{ c.team=i%2; c.teamName=i%2?'أزرق':'برتقالي'; }); }
   HUB.round.chars=chars;
   /* the engine's own render is never used in an arena round, but keep its player object sane
      so nothing that reads player.char can ever trip over a null */
@@ -7718,7 +7720,15 @@ function paintArenaHud(force){
   const tEl=$('hhTime'), mEl=$('hhMode'), aEl=$('hhAliveN');
   const left=Math.max(0,Math.ceil(R.limit-R.t));
   if(tEl){ tEl.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0'); tEl.classList.toggle('warn',left<=10); }
-  if(mEl) mEl.textContent=R.mode.ar+(HUB.hudExtra?(' · '+HUB.hudExtra):'');
+  if(mEl){
+    let line=R.mode.ar+(HUB.hudExtra?(' · '+HUB.hudExtra):'');
+    if(R.mode.team){
+      const n0=R.chars.filter(c=>!c.out&&c.team===0).length;
+      const n1=R.chars.filter(c=>!c.out&&c.team===1).length;
+      line+=' · برتقالي '+an(n0)+' / أزرق '+an(n1);
+    }
+    mEl.textContent=line;
+  }
   if(aEl) aEl.textContent=an(R.chars.filter(c=>!c.out).length);
   paintFeed();
 }
@@ -7804,7 +7814,16 @@ function finishRound(reason){
   alive.forEach((c,i)=>{ if(!c.rank) c.rank=i+1; });
   const me=R.chars[0];
   const total=R.chars.length;
-  const win=(me.rank===1);
+  let win=(me.rank===1);
+  let teamLine='';
+  if(R.mode.team){
+    const n0=R.chars.filter(c=>!c.out&&c.team===0).length;
+    const n1=R.chars.filter(c=>!c.out&&c.team===1).length;
+    const myT=me.team|0;
+    const sc0=(R.score0|0), sc1=(R.score1|0);
+    if(R.mode.id==='capture'){ win=(myT===0? sc0>=sc1 : sc1>sc0); teamLine='برتقالي '+an(sc0)+' · أزرق '+an(sc1); }
+    else { win=(myT===0? n0>=n1 : n1>n0); teamLine='برتقالي '+an(n0)+' · أزرق '+an(n1); }
+  }
   const coins= win?150:(me.rank<=3?90:40);
   HUB.coins+=coins;
   HUB.stats.rounds=(HUB.stats.rounds|0)+1;
@@ -7812,8 +7831,10 @@ function finishRound(reason){
   HUB.stats.modes[R.mode.id]=(HUB.stats.modes[R.mode.id]|0)+1;
   saveWallet(); paintCoins();
   if(HUB.netResult) HUB.netResult(win?(typeof profileName==='function'?profileName():'أنت'):'');
-  const title= win?'كسبت الروند':'خلصت الروند';
-  const sub= win?'آخر واحد واقف. +'+an(coins)+' كوينز':'مركزك '+an(me.rank)+' من '+an(total)+' · +'+an(coins)+' كوينز';
+  const title= win?(R.mode.team?'فريقك كسب':'كسبت الروند'):(R.mode.team?'فريقك خسر':'خلصت الروند');
+  const sub= R.mode.team
+    ? (teamLine+' · +'+an(coins)+' كوينز')
+    : (win?'آخر واحد واقف. +'+an(coins)+' كوينز':'مركزك '+an(me.rank)+' من '+an(total)+' · +'+an(coins)+' كوينز');
   showResult({win:win,rank:me.rank,total:total,coins:coins,title:title,sub:sub,rows:rankRows()});
 }
 
@@ -8373,6 +8394,62 @@ M.add({
 })();
 
 
+/* ---- capture.js ---- */
+/* mode: Capture — one point in the middle. Hold it for your team. */
+(function(){
+var M=window.HUB_MODES, K=window.HUB_KIT; if(!M||!K) return;
+var R0=3.6, WIN=30;
+
+M.add({
+  id:'capture', ord:16, ar:'احتل النقطة', en:'Capture Point', ic:'flag', kind:'arena', play:true, team:true,
+  limit:90, hazard:'void', arena:16, sky:[0.09,0.11,0.19], fog:0.14,
+  desc:'نقطة في النص. اللي يقف عليها بيكسب نقاط لفريقه — أول فريق يوصل ٣٠ يكسب.',
+  build:function(A,ctx){
+    A.hazard='void';
+    ctx.addPlat(0,0,34,34,0.60,0.0,C('#8d8776'));
+    ctx.addPlat(0,0,36,36,0.52,-0.9,C('#6b655a'));
+    var ring=ctx.addPlat(0,0,R0*2,R0*2,0.64,0.56,C('#e0a35a')); ring.round=true;
+    HUB.round.score0=0; HUB.round.score1=0;
+    var n=ctx.chars.length;
+    ctx.chars.forEach(function(c,i){
+      var a=(i%2?Math.PI:0)+ (Math.floor(i/2)/Math.max(1,n/2))*0.9;
+      c.x=Math.cos(a)*11; c.z=Math.sin(a)*11; c.spawnY=0.62; c.ai={t:0};
+    });
+  },
+  tick:function(dt,ctx){
+    var A=ctx.A, cs=ctx.chars, me=cs[0], i, c;
+    var n0=0,n1=0;
+    for(i=0;i<cs.length;i++){
+      c=cs[i]; if(c.out) continue;
+      if(Math.hypot(c.x,c.z)<R0){ if(c.team===0) n0++; else n1++; }
+    }
+    if(n0>n1) HUB.round.score0=(HUB.round.score0||0)+dt*1.6;
+    else if(n1>n0) HUB.round.score1=(HUB.round.score1||0)+dt*1.6;
+    if(HUB.round.score0>=WIN||HUB.round.score1>=WIN){ ctx.hud('النقطة اتحتلت'); ctx.finish(); return; }
+    /* bots: go to the point, and shove whoever is standing there from the other team */
+    for(i=1;i<cs.length;i++){
+      c=cs[i]; if(c.out) continue;
+      var enemy=null,ed=1e9;
+      for(var j=0;j<cs.length;j++){
+        if(j===i||cs[j].out||cs[j].team===c.team) continue;
+        var dd=Math.hypot(cs[j].x-c.x,cs[j].z-c.z);
+        if(dd<ed){ed=dd;enemy=cs[j];}
+      }
+      var tx=0,tz=0;
+      if(enemy&&ed<4.5&&Math.hypot(enemy.x,enemy.z)<R0){ tx=enemy.x-c.x; tz=enemy.z-c.z; }
+      else { tx=-c.x; tz=-c.z; }
+      K.step(A,c,dt,tx,tz,K.KIT.RUN*0.95,false);
+    }
+    A.extra=function(){
+      var col=n0>n1?[1.0,0.62,0.25]:(n1>n0?[0.35,0.62,1.0]:[0.85,0.82,0.72]);
+      bindMesh(boxBuf); flat(boxBuf,m4s(0,1.6,0,1.2,2.4,1.2),col);
+    };
+    ctx.hud('برتقالي ' + Math.floor(HUB.round.score0||0) + ' · أزرق ' + Math.floor(HUB.round.score1||0));
+  }
+});
+})();
+
+
 /* ---- collect.js ---- */
 /* mode: Collect — gems all over the floor. Grab the most before the clock runs out. */
 (function(){
@@ -8394,14 +8471,18 @@ M.add({
       c.ai={t:0};
       A.score[c.name]=0;
     });
-    for(var k=0;k<14;k++) A.gems.push({x:(Math.random()-0.5)*17, z:(Math.random()-0.5)*17, y:0.9, ph:Math.random()*6});
+    for(var k=0;k<12;k++){ var aa=k/12*TAU, rr=4+(k%4)*2.6; A.gems.push({x:Math.cos(aa)*rr, z:Math.sin(aa)*rr, y:0.9, ph:Math.random()*6}); }
   },
   tick:function(dt,ctx){
     var A=ctx.A, cs=ctx.chars, me=cs[0], i, c;
     A.spawnT-=dt;
-    if(A.spawnT<=0 && A.gems.length<16){
-      A.spawnT=1.1;
-      A.gems.push({x:(Math.random()-0.5)*17, z:(Math.random()-0.5)*17, y:0.9, ph:Math.random()*6});
+    if(A.spawnT<=0 && A.gems.length<18){
+      A.spawnT=0.45;
+      /* new gems land around the player, not off in a corner he cannot see */
+      var ang=Math.random()*TAU, rad=4+Math.random()*10;
+      var gx=Math.max(-13,Math.min(13,me.x+Math.cos(ang)*rad));
+      var gz=Math.max(-13,Math.min(13,me.z+Math.sin(ang)*rad));
+      A.gems.push({x:gx, z:gz, y:0.9, ph:Math.random()*6});
     }
     /* pick up */
     for(i=A.gems.length-1;i>=0;i--){
@@ -8426,9 +8507,12 @@ M.add({
     }
     A.extra=function(){
       for(var k=0;k<A.gems.length;k++){
-        var q=A.gems[k], yy=q.y+Math.sin(performance.now()*0.003+q.ph)*0.12;
+        var q=A.gems[k], tt=performance.now()*0.0022+q.ph, yy=q.y+Math.sin(tt*1.6)*0.14;
+        var w=Math.abs(Math.cos(tt))*0.55+0.30;
         bindMesh(boxBuf);
-        flat(boxBuf,m4s(q.x,yy,q.z,0.85,0.85,0.85),[0.35,0.85,0.95]);
+        flat(boxBuf,m4s(q.x,yy,q.z,w,0.95,w),[0.95,0.30,0.85]);      /* the body */
+        bindMesh(boxBuf);
+        flat(boxBuf,m4s(q.x,yy,q.z,0.95,w,0.95),[0.95,0.30,0.85]);   /* crossed: reads as a gem */
       }
     };
     ctx.hud('جمعت: ' + (A.score[me.name]||0) + ' · ' + A.gems.length + ' فاضلين');
@@ -8998,7 +9082,7 @@ M.add({
       var fy=((window.HUB.in&&HUB.in.camYaw)||0), fx2=-Math.sin(fy), fz2=-Math.cos(fy), rx2=-fz2, rz2=fx2;
       var ahead=4+Math.random()*8, side=(Math.random()-0.5)*12;
       var cx=me.x+fx2*ahead+rx2*side, cz=me.z+fz2*ahead+rz2*side;
-      cx=Math.max(-12,Math.min(12,cx)); cz=Math.max(-12,Math.min(12,cz));
+      cx=Math.max(-9.5,Math.min(9.5,cx)); cz=Math.max(-9.5,Math.min(9.5,cz));
       A.cans.push({x:cx, z:cz, y:0.9, life:3.4, up:0});
     }
     for(i=A.cans.length-1;i>=0;i--){ var q=A.cans[i]; q.life-=dt; q.up=Math.min(1,q.up+dt*4); if(q.life<=0) A.cans.splice(i,1); }
@@ -9252,6 +9336,69 @@ M.add({
       }
     }
     ctx.hud('دزّه برّه');
+  }
+});
+})();
+
+
+/* ---- teamhunt.js ---- */
+/* mode: Team Hunt — orange hunts, blue hides. Catch them all before the clock runs out. */
+(function(){
+var M=window.HUB_MODES, K=window.HUB_KIT; if(!M||!K) return;
+var HEAD=5, TAG=1.15;
+
+M.add({
+  id:'teamhunt', ord:15, ar:'مطاردة فرق', en:'Team Hunt', ic:'team', kind:'arena', play:true, team:true,
+  race:true, limit:80, hazard:'void', arena:20, sky:[0.08,0.10,0.16], fog:0.24,
+  desc:'البرتقالي بيدوّر والأزرق بيستخبى. البرتقالي يكسب لو شاف الكل.',
+  build:function(A,ctx){
+    A.hazard='void';
+    ctx.addPlat(0,0,40,40,0.60,0.0,C('#6f6a5e'));
+    ctx.addPlat(0,0,42,42,0.52,-0.9,C('#565247'));
+    var spots=[[-11,-9,3.4,2.8],[10,-10,3.0,3.4],[-12,9,4.2,2.6],[12,10,3.0,3.0],
+               [0,-15,6.0,2.4],[-6,3,2.6,3.6],[7,-3,3.4,2.6],[2,12,3.0,3.0]];
+    for(var i=0;i<spots.length;i++){ var s=spots[i]; ctx.addPlat(s[0],s[1],s[2],s[3],2.55,0.60,C('#8a7f6b')); }
+    A.head=HEAD;
+    var n=ctx.chars.length;
+    ctx.chars.forEach(function(c,i){
+      var a=i/n*TAU;
+      c.x=Math.cos(a)*4; c.z=Math.sin(a)*4; c.spawnY=0.62; c.ai=c.ai||{t:0};
+    });
+  },
+  tick:function(dt,ctx){
+    var A=ctx.A, cs=ctx.chars, me=cs[0], i, c;
+    if(A.head>0){
+      A.head-=dt;
+      for(i=0;i<cs.length;i++){ c=cs[i]; if(c.out) continue;
+        if(c.team===1) K.step(A,c,dt,Math.cos(i*1.9),Math.sin(i*1.9),K.KIT.RUN,false);
+        else K.step(A,c,dt,0,0,0,false);
+      }
+      ctx.hud('الأزرق بيستخبى · ' + Math.ceil(A.head));
+      return;
+    }
+    var hiders=cs.filter(function(q){return !q.out&&q.team===1;});
+    var hunters=cs.filter(function(q){return !q.out&&q.team===0;});
+    /* hunters chase the nearest hider */
+    for(i=0;i<hunters.length;i++){
+      c=hunters[i];
+      var best=null,bd=1e9;
+      for(var j=0;j<hiders.length;j++){ var d=Math.hypot(hiders[j].x-c.x,hiders[j].z-c.z); if(d<bd){bd=d;best=hiders[j];} }
+      if(!best){ K.step(A,c,dt,0,0,0,false); continue; }
+      if(bd<TAG){ ctx.out(best,'اتشاف'); ctx.feed('<b>'+best.name+'</b> اتشاف'); }
+      else if(c!==me) K.step(A,c,dt,best.x-c.x,best.z-c.z,K.KIT.RUN*1.02,false);
+    }
+    /* hiders run from the nearest hunter */
+    for(i=0;i<hiders.length;i++){
+      c=hiders[i];
+      var near=null,nd=1e9;
+      for(var k=0;k<hunters.length;k++){ var dd=Math.hypot(hunters[k].x-c.x,hunters[k].z-c.z); if(dd<nd){nd=dd;near=hunters[k];} }
+      if(near) K.step(A,c,dt,(c.x-near.x)*(nd<9?1:0.2),(c.z-near.z)*(nd<9?1:0.2),K.KIT.RUN,false);
+      else K.step(A,c,dt,0,0,0,false);
+      if(near&&nd<TAG){ ctx.out(c,'اتشاف'); ctx.feed('<b>'+c.name+'</b> اتشاف'); }
+    }
+    hiders=cs.filter(function(q){return !q.out&&q.team===1;});
+    if(!hiders.length){ ctx.hud('الكل اتشاف'); ctx.finish(); return; }
+    ctx.hud('فاضل ' + hiders.length + ' من الأزرق');
   }
 });
 })();

@@ -427,7 +427,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
   .mapPill{font-size:11px;padding:6px 11px}
 
 
-/* ===== v111 hub ===== */
+/* ===== v112 hub ===== */
 /* ============================================================
    v100 — the hub: lobby, mode rotation, results, in-round hud
    every rule here is additive; nothing above it is touched
@@ -7110,7 +7110,7 @@ function micHookPeer(pc){
 
 
 
-/* ================= v111 hub ================= */
+/* ================= v112 hub ================= */
 /* ============================================================
    v100 — the arena kit
    everything the arena modes share: platforms, physics, camera, drawing.
@@ -7272,7 +7272,16 @@ function draw(A,chars,dt){
   }
 }
 
-window.HUB_KIT={KIT:KIT,GRAV:KIT.GRAV,JUMP:KIT.JUMP,WALK:KIT.WALK,RUN:KIT.RUN,addPlat:addPlat,rebuild:rebuild,supportOf:supportOf,solidAt:solidAt,
+/* a real gem mesh: three faceted rings stacked into a cut stone (the engine only ships boxes) */
+function gemMesh(){
+  const b=new Builder();
+  b.prism(0,0.00,0,0.42,0.10,8,C('#ff2f9e'));
+  b.prism(0,0.10,0,0.55,0.16,8,C('#ff59b4'));
+  b.prism(0,0.26,0,0.34,0.14,8,C('#ff8fd0'));
+  b.prism(0,0.40,0,0.16,0.10,8,C('#ffd1ea'));
+  return b.build();
+}
+window.HUB_KIT={gemMesh:gemMesh,KIT:KIT,GRAV:KIT.GRAV,JUMP:KIT.JUMP,WALK:KIT.WALK,RUN:KIT.RUN,addPlat:addPlat,rebuild:rebuild,supportOf:supportOf,solidAt:solidAt,
   step:step,playerDir:playerDir,draw:draw};
 })();
 
@@ -8457,12 +8466,12 @@ M.add({
 (function(){
 var M=window.HUB_MODES, K=window.HUB_KIT; if(!M||!K) return;
 
-/* a gem is a round, faceted disc the engine draws for round plats: no boxes, no clipping */
+/* a gem is a real cut stone: the kit builds it out of four faceted rings */
+var GEMBUF=null;
 function addGem(ctx,x,z){
   var A=ctx.A;
-  var p=ctx.addPlat(x,z,1.35,1.35,1.05,0.72,C('#ff3fa8'));
-  p.round=true; p.gem=true;
-  A.gems.push({x:x, z:z, y:1.05, ph:Math.random()*6, plat:p});
+  if(!GEMBUF && K.gemMesh){ try{ GEMBUF=K.gemMesh(); }catch(e){} }
+  A.gems.push({x:x, z:z, y:0.75, ph:Math.random()*6, plat:null});
 }
 
 M.add({
@@ -8502,9 +8511,7 @@ M.add({
         var v=cs[j]; if(v.out) continue;
         if(Math.hypot(v.x-g.x,v.z-g.z)<1.1){
           A.score[v.name]=(A.score[v.name]||0)+1;
-          if(g.plat){ g.plat.alive=false; }
           A.gems.splice(i,1);
-          ctx.rebuild();
           if(v.me){ try{ sfx('coin'); }catch(e){} }
           break;
         }
@@ -8518,8 +8525,83 @@ M.add({
       if(best) K.step(A,c,dt,best.x-c.x,best.z-c.z,K.KIT.RUN,false);
       else K.step(A,c,dt,0,0,0,false);
     }
-    A.extra=null;
+    A.extra=function(){
+      if(!GEMBUF) return;
+      for(var k=0;k<A.gems.length;k++){
+        var q=A.gems[k], tt=performance.now()*0.002+q.ph;
+        bindMesh(GEMBUF);
+        flat(GEMBUF,m4s(q.x,q.y+Math.sin(tt*1.7)*0.12,q.z,1.05,1.05,1.05),[1,1,1]);
+      }
+    };
     ctx.hud('جمعت: ' + (A.score[me.name]||0) + ' · ' + A.gems.length + ' فاضلين');
+  }
+});
+})();
+
+
+/* ---- ffa.js ---- */
+/* mode: Free For All — everybody hits everybody. Three hits and you are out. */
+(function(){
+var M=window.HUB_MODES, K=window.HUB_KIT; if(!M||!K) return;
+
+M.add({
+  id:'ffa', ord:17, ar:'كل واحد لنفسه', en:'Free For All', ic:'cross', kind:'arena', play:true, team:false,
+  limit:90, hazard:'void', arena:13, sky:[0.12,0.09,0.13], fog:0.16,
+  desc:'الكل ضد الكل. ٣ ضربات وتخرج — آخر واحد واقف يكسب.',
+  build:function(A,ctx){
+    A.hazard='void';
+    ctx.addPlat(0,0,26,26,0.60,0.0,C('#8a8272'));
+    ctx.addPlat(0,0,28,28,0.52,-0.9,C('#6a6459'));
+    var pillars=[[-6,-6,2.4],[-6,6,2.4],[6,-6,2.4],[6,6,2.4],[0,0,3.0]];
+    for(var i=0;i<pillars.length;i++){ var q=pillars[i]; ctx.addPlat(q[0],q[1],q[2],q[2],2.4,0.60,C('#a39a86')); }
+    A.hp={}; A.hits=[]; A.cool={};
+    var n=ctx.chars.length;
+    ctx.chars.forEach(function(c,i){
+      var a=i/n*TAU;
+      c.x=Math.cos(a)*8; c.z=Math.sin(a)*8; c.spawnY=0.62;
+      c.ai={t:0.8+Math.random()*0.8};
+      A.hp[c.name]=3; A.cool[c.name]=0;
+    });
+  },
+  tick:function(dt,ctx){
+    var A=ctx.A, cs=ctx.chars, me=cs[0], i, c, j;
+    for(var k in A.cool) A.cool[k]=Math.max(0,(A.cool[k]||0)-dt);
+    /* the player swings with the jump button at whoever is closest in front */
+    if(!me.out && HUB.wantJump>0){
+      HUB.wantJump=0;
+      if((A.cool[me.name]||0)<=0){
+        var fy=((window.HUB.in&&HUB.in.camYaw)||0), fx=-Math.sin(fy), fz=-Math.cos(fy);
+        var best=null, bd=1e9;
+        for(i=1;i<cs.length;i++){
+          c=cs[i]; if(c.out) continue;
+          var dx=c.x-me.x, dz=c.z-me.z, d=Math.hypot(dx,dz);
+          if(d>3.2||d<0.2) continue;
+          if((dx*fx+dz*fz)/d<0.35) continue;
+          if(d<bd){ bd=d; best=c; }
+        }
+        A.cool[me.name]=0.55;
+        if(best){
+          A.hp[best.name]=(A.hp[best.name]||3)-1;
+          ctx.feed('<b>'+best.name+'</b> اتضرب · فاضل '+A.hp[best.name]);
+          if(A.hp[best.name]<=0) ctx.out(best,'خلصت ضرباته');
+        }
+      }
+    }
+    /* bots: chase the nearest body and hit it when close */
+    for(i=1;i<cs.length;i++){
+      c=cs[i]; if(c.out) continue;
+      var near=null, nd=1e9;
+      for(j=0;j<cs.length;j++){ if(j===i||cs[j].out) continue; var dd=Math.hypot(cs[j].x-c.x,cs[j].z-c.z); if(dd<nd){nd=dd;near=cs[j];} }
+      if(!near){ K.step(A,c,dt,0,0,0,false); continue; }
+      if(nd<2.2 && (A.cool[c.name]||0)<=0){
+        A.cool[c.name]=0.9+Math.random()*0.5;
+        A.hp[near.name]=(A.hp[near.name]||3)-1;
+        if(A.hp[near.name]<=0){ ctx.out(near,'خلصت ضرباته'); ctx.feed('<b>'+near.name+'</b> خرج'); }
+        else if(near.me){ try{ shakeCam(0.16); }catch(e){} }
+      }
+      K.step(A,c,dt,near.x-c.x,near.z-c.z,K.KIT.RUN*0.9,false);
+    }
+    ctx.hud('قلبك: ' + (A.hp[me.name]||0) + ' · ' + ctx.aliveN() + ' عايشين');
   }
 });
 })();
@@ -8945,6 +9027,71 @@ M.add({
       } else if(p&&p.good) p.warn=0;
     }
     ctx.hud('امشي على البلاط الآمن بس');
+  }
+});
+})();
+
+
+/* ---- obstfloor.js ---- */
+/* mode: Obstacle Floor — a floor full of blocks, walls and moving walls. Survive and finish. */
+(function(){
+var M=window.HUB_MODES, K=window.HUB_KIT; if(!M||!K) return;
+
+M.add({
+  id:'obstfloor', ord:18, ar:'أرضية عوائق', en:'Obstacle Floor', ic:'ladder', kind:'arena', play:true, team:false,
+  limit:80, hazard:'void', arena:15, sky:[0.11,0.12,0.17], fog:0.14,
+  desc:'أرضية مليانة حواجز وحوايط بتتحرك. اتجنّبها وكن آخر واحد واقف.',
+  build:function(A,ctx){
+    A.hazard='void';
+    ctx.addPlat(0,0,30,30,0.60,0.0,C('#8d8676'));
+    ctx.addPlat(0,0,32,32,0.52,-0.9,C('#6b655a'));
+    /* static blocks: tall enough to be real obstacles, low enough to walk around */
+    A.blocks=[];
+    var seed=[[-8,-6,3.0,1.4],[8,6,3.0,1.4],[-6,7,1.4,3.0],[6,-7,1.4,3.0],[0,0,2.2,2.2],
+              [-10,2,1.6,4.0],[10,-2,1.6,4.0],[3,10,4.0,1.6],[-3,-10,4.0,1.6]];
+    for(var i=0;i<seed.length;i++){ var q=seed[i]; ctx.addPlat(q[0],q[1],q[2],q[3],2.3,0.60,C('#a09781')); A.blocks.push({x:q[0],z:q[1],w:q[2],d:q[3]}); }
+    /* two walls that slide across the floor */
+    A.movers=[];
+    for(var k=0;k<2;k++){
+      var p=ctx.addPlat(0,-9+k*18,7.0,1.2,2.3,0.60,C('#c8a06a'));
+      A.movers.push({p:p, base:-9+k*18, dir:1, amp:7, ph:k*2.1});
+    }
+    var n=ctx.chars.length;
+    ctx.chars.forEach(function(c,ix){
+      var a=ix/n*TAU;
+      c.x=Math.cos(a)*11; c.z=Math.sin(a)*11; c.spawnY=0.62;
+      c.ai={t:0,dx:Math.cos(a*1.7),dz:Math.sin(a*1.7)};
+    });
+  },
+  tick:function(dt,ctx){
+    var A=ctx.A, cs=ctx.chars, i, c;
+    /* the movers sweep back and forth: the mesh is rebuilt when one moves */
+    for(i=0;i<A.movers.length;i++){
+      var m=A.movers[i];
+      m.ph+=dt*0.55;
+      var z=m.base+Math.sin(m.ph)*m.amp;
+      if(Math.abs(z-m.p.z)>0.02){ m.p.z=z; }
+    }
+    ctx.rebuild();
+    /* a moving wall that catches you shoves you off the floor */
+    for(i=0;i<cs.length;i++){
+      c=cs[i]; if(c.out) continue;
+      for(var j=0;j<A.movers.length;j++){
+        var w=A.movers[j].p;
+        if(Math.abs(c.x-w.x)<w.w/2+0.35 && Math.abs(c.z-w.z)<w.d/2+0.35 && c.y<2.3){
+          var push=(c.z>w.z?1:-1);
+          c.z+=push*6*dt*2.2;
+          c.x+=(c.x>w.x?1:-1)*4*dt;
+        }
+      }
+    }
+    for(i=1;i<cs.length;i++){
+      c=cs[i]; if(c.out) continue;
+      c.ai.t-=dt;
+      if(c.ai.t<=0){ c.ai.t=0.8+Math.random()*0.7; c.ai.dx=Math.random()*2-1; c.ai.dz=Math.random()*2-1; }
+      K.step(A,c,dt,c.ai.dx,c.ai.dz,K.KIT.WALK,false);
+    }
+    ctx.hud('اتجنّب الحواجز · ' + ctx.aliveN() + ' عايشين');
   }
 });
 })();

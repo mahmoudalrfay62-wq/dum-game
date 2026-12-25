@@ -427,7 +427,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
   .mapPill{font-size:11px;padding:6px 11px}
 
 
-/* ===== v102 hub ===== */
+/* ===== v103 hub ===== */
 /* ============================================================
    v100 — the hub: lobby, mode rotation, results, in-round hud
    every rule here is additive; nothing above it is touched
@@ -564,7 +564,9 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
 #roundHud.hubmode #micBtn,#roundHud.hubmode #frInviteBtn,#roundHud.hubmode #chatBtn,
 #roundHud.hubmode #sndBtn,#roundHud.hubmode #micFix{display:none!important}
 #hhTop{position:absolute;top:6px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;
-  align-items:center;gap:0;pointer-events:none;text-align:center}
+  align-items:center;gap:1px;pointer-events:none;text-align:center;
+  background:#0a1119b8;border:2px solid #ffffff1f;border-radius:14px;padding:3px 16px 4px;
+  box-shadow:0 4px 12px #00000055}
 #hhTime{font-size:22px;font-weight:900;color:#fff;line-height:1;text-shadow:0 3px 0 #00000066}
 #hhTime.warn{color:#ff9b7a}
 #hhMode{font-size:10px;font-weight:900;color:#ffe6c6;text-shadow:0 2px 0 #00000077}
@@ -7071,7 +7073,7 @@ function micHookPeer(pc){
 
 
 
-/* ================= v102 hub ================= */
+/* ================= v103 hub ================= */
 /* ============================================================
    v100 — the arena kit
    everything the arena modes share: platforms, physics, camera, drawing.
@@ -7101,7 +7103,8 @@ function rebuild(A){
   for(const p of A.plats){
     if(!p.alive) continue;
     const h=Math.max(0.06,p.top-p.y0);
-    b.box(p.x,p.top-h/2,p.z,p.w,h,p.d,p.col);
+    if(p.round) b.prism(p.x,p.top-h,p.z,p.w/2,h,30,p.col);
+    else b.box(p.x,p.top-h/2,p.z,p.w,h,p.d,p.col);
   }
   A.mesh=b.build();
   A.count=A.plats.filter(p=>p.alive).length;
@@ -7114,7 +7117,10 @@ function supportOf(A,x,z,y){
   for(let i=0;i<A.plats.length;i++){
     const p=A.plats[i];
     if(!p.alive) continue;
-    if(x>p.x-p.w/2 && x<p.x+p.w/2 && z>p.z-p.d/2 && z<p.z+p.d/2){
+    var inside;
+    if(p.round){ var rx=x-p.x, rz=z-p.z; inside=(rx*rx+rz*rz)<=(p.w/2)*(p.w/2); }
+    else inside=(x>p.x-p.w/2 && x<p.x+p.w/2 && z>p.z-p.d/2 && z<p.z+p.d/2);
+    if(inside){
       if(p.top<=y+0.30 && (!best || p.top>best.top)) best=p;
     }
   }
@@ -7125,7 +7131,10 @@ function solidAt(A,x,z,y){
   for(let i=0;i<A.plats.length;i++){
     const p=A.plats[i];
     if(!p.alive) continue;
-    if(x>p.x-p.w/2 && x<p.x+p.w/2 && z>p.z-p.d/2 && z<p.z+p.d/2 && p.top<=y+0.55) return p;
+    var ins;
+    if(p.round){ var qx=x-p.x, qz=z-p.z; ins=(qx*qx+qz*qz)<=(p.w/2)*(p.w/2); }
+    else ins=(x>p.x-p.w/2 && x<p.x+p.w/2 && z>p.z-p.d/2 && z<p.z+p.d/2);
+    if(ins && p.top<=y+0.55) return p;
   }
   return null;
 }
@@ -7190,6 +7199,22 @@ function draw(A,chars,dt){
   const p=chars[0];
   const cam=A.cam||{};
   const yaw=input.camYaw, boom=(cam.boom||KIT.camBoom);
+  if(cam.orbit){
+    /* a fixed rig over the middle of the arena: it orbits with the drag, so the whole field
+       stays on screen and the stick still means "away from the camera" */
+    const d=cam.orbit.dist, hh=cam.orbit.height;
+    camS.x=Math.sin(yaw)*d; camS.z=Math.cos(yaw)*d; camS.y=hh; camS.init=true;
+    const view=m4lookAt(camS.x,camS.y,camS.z, 0,(cam.orbit.look===undefined?0.6:cam.orbit.look),0, 0,1,0);
+    window.__cam={cx:+camS.x.toFixed(2),cy:+camS.y.toFixed(2),cz:+camS.z.toFixed(2),yaw:+yaw.toFixed(2),orbit:1};
+    const proj2=m4persp(58*Math.PI/180,cv.width/Math.max(1,cv.height),0.08,190);
+    _vpm=m4mul(proj2,view);
+    bindMesh(boxBuf);
+    if(A.mesh) flat(A.mesh,WORLD_M);
+    if(typeof A.extra==='function'){ try{ A.extra(dt); }catch(e){} }
+    bindMesh(boxBuf);
+    for(const c of chars){ if(c.out) continue; drawCharacter(c.ch,c.x,c.y,c.z,c.rotY,c.phase,0,c.run?0.10:0); }
+    return;
+  }
   const camH=(cam.height||KIT.camH), lookY=(cam.look===undefined?1.02:cam.look);
   camS.x=p.x+Math.sin(yaw)*boom;
   camS.z=p.z+Math.cos(yaw)*boom;
@@ -8204,22 +8229,19 @@ M.add({
     A.hazard='void';
     var ring=C('#e8dfc8'), ring2=C('#d6cbae'), mid=C('#c7bb9c');
     /* the ring: a disc of stone with a lighter rim */
-    A.cam={boom:4.6,height:6.6,look:0.15};
-    ctx.addPlat(0,0,12.4,12.4,1.00,0.25,mid);
-    ctx.addPlat(0,0,13.8,13.8,0.90,0.40,ring2);
-    ctx.addPlat(0,0,15.0,15.0,0.80,0.55,ring);
-    /* a centre mark so the middle reads */
-    var cb=new Builder();
-    cb.box(0,1.06,0,2.2,0.10,2.2,C('#b7a988'));
-    A.capMesh=cb.build();
-    A.extra=function(){ flat(A.capMesh,WORLD_M); bindMesh(boxBuf); };
+    /* one rig that always holds the whole ring: the camera orbits the middle of the arena */
+    A.cam={orbit:{dist:9.4,height:9.6,look:0.4}};
+    var p1=ctx.addPlat(0,0,11.6,11.6,1.00,0.10,mid); p1.round=true;
+    var p2=ctx.addPlat(0,0,13.6,13.6,0.92,0.20,ring2); p2.round=true;
+    var p3=ctx.addPlat(0,0,15.2,15.2,0.84,0.30,ring); p3.round=true;
+    A.extra=null;
     var n=ctx.chars.length;
     /* everyone starts on the far side of the ring, so the camera behind the player sees
        the whole field on the first frame */
     var baseYaw=input.camYaw||0;
     ctx.chars.forEach(function(c,i){
       var a=(baseYaw+Math.PI)+ (i/n-0.5)*TAU*0.8;
-      c.x=Math.cos(a)*3.4; c.z=Math.sin(a)*3.4; c.spawnY=1.02;
+      c.x=Math.cos(a)*4.2; c.z=Math.sin(a)*4.2; c.spawnY=1.02;
       c.pushX=0; c.pushZ=0; c.pushT=0;
     });
   },

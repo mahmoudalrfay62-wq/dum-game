@@ -427,7 +427,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
   .mapPill{font-size:11px;padding:6px 11px}
 
 
-/* ===== v104 hub ===== */
+/* ===== v105 hub ===== */
 /* ============================================================
    v100 — the hub: lobby, mode rotation, results, in-round hud
    every rule here is additive; nothing above it is touched
@@ -7105,7 +7105,7 @@ function micHookPeer(pc){
 
 
 
-/* ================= v104 hub ================= */
+/* ================= v105 hub ================= */
 /* ============================================================
    v100 — the arena kit
    everything the arena modes share: platforms, physics, camera, drawing.
@@ -7659,6 +7659,7 @@ function prepArena(m){
     const dx=-p.x, dz=-p.z, L=Math.hypot(dx,dz);
     input.camYaw=(L>0.5)?Math.atan2(-dx/L,-dz/L):Math.PI;
     input.camPitch=0.12;
+    if(A.startYaw!==undefined) input.camYaw=A.startYaw;
   }
   camS.init=false;
   G.mode='play';
@@ -7757,7 +7758,10 @@ function updateArena(dt){
   paintArenaHud();
   const alive=R.chars.filter(c=>!c.out);
   const onlineNow=(HUB.netAlive&&HUB.netAlive());
-  if(onlineNow){ if(p.out) finishRound('out'); }
+  if(m.race){
+    /* a race is over when the player is done or out, not when the bots fall off */
+    if(p.out) finishRound('out');
+  }else if(onlineNow){ if(p.out) finishRound('out'); }
   else if(alive.length<=1||p.out) finishRound('last');
 }
 
@@ -8514,13 +8518,14 @@ function botCourse(c,dt,ctx,pts){
   if(!t||!t.alive){ c.ai.i=i+1; return; }
   var dx=t.x-c.x, dz=t.z-c.z, d=Math.hypot(dx,dz);
   if(d<0.6){ c.ai.i=Math.min(pts.length-1,i+1); K.step(ctx.A,c,dt,0,0,0,false); return; }
-  var jump=(c.onGround && d<2.9);
-  K.step(ctx.A,c,dt,dx,dz,(d>3?K.KIT.RUN:K.KIT.WALK),jump);
+  /* a jump only carries if he is running: walking off the edge is what dropped every bot */
+  var jump=(c.onGround && d<3.0);
+  K.step(ctx.A,c,dt,dx,dz,(d>1.2?K.KIT.RUN:K.KIT.WALK),jump);
 }
 
 function register(id,ord,ar,en,desc,opts){
   M.add({
-    id:id, ord:ord, ar:ar, en:en, ic:'steps', kind:'arena', play:(opts.play!==false), team:false,
+    id:id, ord:ord, ar:ar, en:en, ic:'steps', kind:'arena', play:(opts.play!==false), team:false, race:true,
     limit:opts.limit||120, hazard:'void', arena:opts.arena||20,
     sky:[0.22,0.26,0.40], fog:0.10,
     desc:desc,
@@ -8531,6 +8536,7 @@ function register(id,ord,ar,en,desc,opts){
       A.pts=buildCourse(ctx,opts);
       /* the course is long: the arena box has to hold all of it, or the clamp stops him mid-air */
       var last=A.pts[A.pts.length-1];
+      A.startYaw=0;   /* look down the course, not back at the start pad */
       A.A=Math.max(Math.abs(last.z),Math.abs(last.x))+6;
       A.blink=!!opts.blink;
       if(A.blink){
@@ -8578,8 +8584,8 @@ function register(id,ord,ar,en,desc,opts){
   });
 }
 
-register('parkour',6,'باركور','Parkour','اقفز من منصة لمنصة ووصل لآخر واحدة قبل الوقت.',{n:11,gap:1.7,play:false});
-register('obstcourse',11,'كورس عوائق','Obstacle Course','كورس أطول ومنصات بتختفي وترجع — عدّيها كلها.',{n:13,gap:1.9,side:2.6,blink:true,limit:130,play:false});
+register('parkour',6,'باركور','Parkour','اقفز من منصة لمنصة ووصل لآخر واحدة قبل الوقت.',{n:11,gap:1.7});
+register('obstcourse',11,'كورس عوائق','Obstacle Course','كورس أطول ومنصات بتختفي وترجع — عدّيها كلها.',{n:13,gap:1.9,side:2.6,blink:true,limit:130});
 })();
 
 
@@ -8597,7 +8603,7 @@ M.add({
     var ring=C('#e8dfc8'), ring2=C('#d6cbae'), mid=C('#c7bb9c');
     /* the ring: a disc of stone with a lighter rim */
     /* one rig that always holds the whole ring: the camera orbits the middle of the arena */
-    A.cam={orbit:{dist:5.8,height:6.2,look:0.45}};
+    A.cam={orbit:{dist:6.6,height:6.9,look:0.45}};
     var p1=ctx.addPlat(0,0,11.6,11.6,1.00,0.10,mid); p1.round=true;
     var p2=ctx.addPlat(0,0,13.6,13.6,0.92,0.20,ring2); p2.round=true;
     var p3=ctx.addPlat(0,0,15.2,15.2,0.84,0.30,ring); p3.round=true;

@@ -427,7 +427,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
   .mapPill{font-size:11px;padding:6px 11px}
 
 
-/* ===== v125 hub ===== */
+/* ===== v130 hub ===== */
 /* ============================================================
    v100 — the hub: lobby, mode rotation, results, in-round hud
    every rule here is additive; nothing above it is touched
@@ -705,8 +705,86 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
 #hubPick{min-height:0;overflow:hidden}
 #hub .mcard{min-height:0}
 
+/* the red edge flash when you take a hit: it never covers the middle of the screen */
+#fxHurt{position:fixed;inset:0;pointer-events:none;z-index:120;opacity:0;
+  background:radial-gradient(ellipse at center, rgba(200,20,15,0) 42%, rgba(200,20,15,.62) 100%)}
+
+/* ================= v127 lobby ================= */
+body.v127 #hub{ background:radial-gradient(120% 90% at 50% 0%, #2a1b3d 0%, #140f22 55%, #0b0813 100%); }
+body.v127 #hubBar{ background:linear-gradient(180deg,rgba(28,20,44,.96),rgba(20,14,33,.92)); border-bottom:2px solid rgba(255,255,255,.08); }
+body.v127 #hubLogo{ font-size:26px; letter-spacing:.5px; color:#fff; text-shadow:0 3px 0 #7b3fd0, 0 6px 14px rgba(123,63,208,.55); }
+body.v127 #hubLogo b{ color:#ffd35c; text-shadow:0 3px 0 #b06a12, 0 6px 14px rgba(255,190,60,.5); }
+body.v127 #hubLogo small{ display:block; font-size:11px; letter-spacing:2px; color:#b9a7e0; text-shadow:none; }
+body.v127 #hubCoins{ background:linear-gradient(180deg,#3a2a1a,#241708); border:2px solid #ffcf5c; border-radius:999px; color:#ffe9a8; font-weight:900; box-shadow:0 4px 0 #120c05; }
+body.v127 .hbtn{ background:linear-gradient(180deg,#4a3570,#2c1f45); border:2px solid rgba(255,255,255,.14); color:#f3ecff; box-shadow:0 4px 0 rgba(0,0,0,.45); }
+body.v127 .hbtn:active{ transform:translateY(2px); box-shadow:0 2px 0 rgba(0,0,0,.45); }
+body.v127 #hubBody{ gap:14px; }
+body.v127 #hubLeft{ background:linear-gradient(180deg,rgba(48,32,74,.95),rgba(26,17,42,.95)); border:2px solid rgba(255,255,255,.10); border-radius:22px; box-shadow:0 10px 0 rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12); }
+body.v127 #hubPick{ background:radial-gradient(120% 100% at 50% 0%, rgba(255,214,120,.20), rgba(255,214,120,0) 70%); }
+body.v127 #hubPickName{ font-size:22px; color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.5); }
+body.v127 #hubPickEn{ color:#c8b6ee; letter-spacing:1.5px; }
+body.v127 #hubPickDesc{ color:#e6dcff; }
+body.v127 #hubStart{ background:linear-gradient(180deg,#8be04a,#3f9d18); border:3px solid #d7ffb0; color:#08240a; font-size:22px; font-weight:900; border-radius:20px; box-shadow:0 8px 0 #1f5a0c, 0 14px 26px rgba(80,220,60,.35); text-shadow:0 1px 0 rgba(255,255,255,.45); }
+body.v127 #hubStart:active{ transform:translateY(3px); box-shadow:0 5px 0 #1f5a0c; }
+body.v127 #hubGrid{ gap:10px; }
+body.v127 .mc{ background:linear-gradient(180deg,#3a2a58,#241a3a); border:2px solid rgba(255,255,255,.10); border-radius:18px; box-shadow:0 6px 0 rgba(0,0,0,.4); }
+body.v127 .mc.on{ border-color:#ffd35c; box-shadow:0 6px 0 #7a4c00, 0 0 0 3px rgba(255,211,92,.35); }
+body.v127 .mc .mci{ background:radial-gradient(circle at 50% 35%, #6b4ea8, #2e2049); border-radius:14px; color:#ffe9a8; }
+body.v127 .mc .mcn{ color:#fff; }
+body.v127 .mc.lock{ filter:grayscale(.7) brightness(.75); }
+/* the character on his platform */
+#hubStage{ display:none; }
+body.v127 #hubStage{ display:flex; align-items:center; justify-content:center; position:relative; height:132px; margin:2px 0 6px; }
+#hubStage .plinth{ position:absolute; bottom:6px; width:104px; height:20px; border-radius:50%; background:radial-gradient(ellipse at 50% 40%, #6b4ea8, #2a1c46); box-shadow:0 8px 18px rgba(0,0,0,.55); }
+#hubStage svg{ position:relative; height:112px; filter:drop-shadow(0 6px 8px rgba(0,0,0,.45)); }
+#hubStage .lvl{ position:absolute; top:0; right:0; font-size:11px; font-weight:900; color:#0f2410; background:#ffd35c; border-radius:999px; padding:2px 8px; }
+body.v127 #hubPickIcon{ display:none; }
+/* v127 must fit a 740x360 landscape phone without scrolling or clipping */
+body.v127 #hubLeft{ padding:8px; gap:5px; }
+body.v127 #hubStage{ height:96px; margin:0; }
+body.v127 #hubStage svg{ height:88px; width:auto; }
+body.v127 #hubStage .plinth{ width:78px; height:14px; bottom:2px; }
+body.v127 #hubStage .lvl{ font-size:9px; padding:1px 6px; }
+body.v127 #hubPick{ padding:4px 6px 2px; }
+body.v127 #hubPickName{ font-size:15px; }
+body.v127 #hubPickEn{ font-size:9px; letter-spacing:1px; }
+body.v127 #hubPickDesc{ display:none; }
+body.v127 #hubPickMeta{ font-size:9px; }
+body.v127 #hubStats{ padding:3px 6px; }
+body.v127 #hubStats .r{ font-size:10px; }
+body.v127 #hubCount{ padding:2px 6px; font-size:10px; }
+body.v127 #hubStart{ height:40px; font-size:16px; border-radius:14px; box-shadow:0 5px 0 #1f5a0c; }
+body.v127 #hubStart svg{ width:18px; height:18px; }
+body.v127 #hubGrid{ gap:6px; }
+body.v127 .mc{ border-radius:12px; min-height:0; padding:4px 2px; }
+body.v127 .mc .mci{ width:24px; height:24px; }
+body.v127 .mc .mcn{ font-size:9.5px; line-height:1.1; }
+body.v127 #hubBody{ overflow:hidden; }
+body.v127 .mc{ padding:2px 2px; }
+body.v127 .mc .mci{ width:21px; height:21px; }
+body.v127 .mc .mcn{ font-size:9px; }
+
+/* v129: the mode cards have to read at a glance on a dark card */
+body.v127 .mc .mcn{ color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.55); }
+body.v127 .mc .mci{ color:#ffe9a8; }
+body.v127 .mc .mci svg{ stroke:#ffe9a8; }
+body.v127 .mc.on .mcn{ color:#fff; }
+body.v127 .mc.lock .mcn{ color:#cfc6e2; }
+/* v129: real class names for the mode card (icon .i, name .n) and enough contrast to read */
+body.v127 .mc{ background:linear-gradient(180deg,#3d2c5e,#241a3a); }
+body.v127 .mc .n{ color:#fff; font-size:9.5px; text-shadow:0 1px 2px rgba(0,0,0,.7); }
+body.v127 .mc .i{ color:#ffe9a8; }
+body.v127 .mc .i svg{ width:22px; height:22px; }
+body.v127 .mc .e{ color:#c9b9e8; }
+body.v127 .mc.on{ background:linear-gradient(180deg,#7a54c8,#4a3180); border-color:#ffd35c; }
+body.v127 .mc.on .n{ color:#fff; }
+body.v127 .mc.on .i{ color:#fff; }
+body.v127 .mc.lock{ filter:grayscale(.65) brightness(.72); }
+body.v127 .mc.lock .n{ color:#d8cff0; }
+
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23f2913d%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-size=%2719%27 font-family=%27Arial,sans-serif%27 font-weight=%27bold%27 text-anchor=%27middle%27 fill=%27%23fff%27%3ED%3C/text%3E%3C/svg%3E">
+<script>window.__V=130;window.__OUTLINE=(window.__V>=127);</script>
 </head>
 <body>
 <div id="game">
@@ -748,15 +826,16 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
   </div>
 
   <!-- ================= the hub: lobby ================= -->
-  <div id="hub">
+  <div id="fxHurt"></div>
+<div id="hub">
     <div id="hubBar">
       <div id="hubLogo">DUM <b>GAME</b><small>لوبي ومودات</small></div>
-      <div id="hubCoins">🪙 <b id="hubCoinsN">٠</b></div>
+      <div id="hubCoins">🪙 <b id="hubCoinsN">0</b></div>
       <button class="hbtn" id="hubCharBtn">شخصيتي</button>
       <button class="hbtn" id="hubNetBtn">أونلاين</button>
       <button class="hbtn" id="hubGearBtn">☰</button>
     </div>
-    <div id="hubXp"><div id="hubXpBar"><i id="hubXpFill"></i></div><span id="hubXpTx">لفل ١ · ٠/٢٠٠</span><span id="hubPassBtn">باتل باس ›</span></div>
+    <div id="hubXp"><div id="hubXpBar"><i id="hubXpFill"></i></div><span id="hubXpTx">لفل 1 · 0/200</span><span id="hubPassBtn">باتل باس ›</span></div>
     <div id="hubBody">
       <div id="hubLeft">
         <div id="hubPick">
@@ -768,13 +847,13 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
         </div>
         <div id="hubStats">
           <div class="h">أرقامك</div>
-          <div class="r"><span>روندات</span><b id="hubStR">٠</b></div>
-          <div class="r"><span>كسبت</span><b id="hubStW">٠</b></div>
+          <div class="r"><span>روندات</span><b id="hubStR">0</b></div>
+          <div class="r"><span>كسبت</span><b id="hubStW">0</b></div>
         </div>
         <div id="hubCount">
           <span>لاعبين</span>
           <button class="hstep" id="hubMinus">−</button>
-          <b id="hubPCount">٤</b>
+          <b id="hubPCount">4</b>
           <button class="hstep" id="hubPlus">+</button>
         </div>
         <button id="hubStart">يلا نلعب</button>
@@ -784,7 +863,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
   </div>
 
   <!-- ================= the hub: countdown ================= -->
-  <div id="hubCd"><div class="m" id="hubCdMode">—</div><div class="n" id="hubCdN">٣</div><div class="s" id="hubCdS">استعد</div></div>
+  <div id="hubCd"><div class="m" id="hubCdMode">—</div><div class="n" id="hubCdN">3</div><div class="s" id="hubCdS">استعد</div></div>
 
   <!-- ================= the hub: result ================= -->
   <div id="hubOver">
@@ -798,7 +877,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
           <div class="st"><b id="hoCoins">—</b><span>كوينز</span></div>
           <div class="st"><b id="hoTotal">—</b><span>رصيدك</span></div>
         </div>
-        <div id="hoNext">الروند الجاي: <b id="hoNextName">—</b> · <span id="hoNextT">١٠</span></div>
+        <div id="hoNext">الروند الجاي: <b id="hoNextName">—</b> · <span id="hoNextT">10</span></div>
         <div id="hoBtns">
           <button id="hoGo" class="main">الروند الجاي</button>
           <button id="hoLobby">لوبي</button>
@@ -813,7 +892,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
       <div class="hnHead"><b>أونلاين</b><button class="hbtn" id="hnClose">×</button></div>
       <div id="hnBody"></div>
       <div id="hnRooms"></div>
-      <div class="hnNote">الغرفة بتشيل ٢٠ لاعب. لو النت قطع، اللعبة بتكمل لعب فردي بالبوتس.</div>
+      <div class="hnNote">الغرفة بتشيل 20 لاعب. لو النت قطع، اللعبة بتكمل لعب فردي بالبوتس.</div>
     </div>
   </div>
   <div id="hubToast"></div>
@@ -822,7 +901,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
 
   <div id="hubShopOv">
     <div id="hubShopCard">
-      <div class="hsHead"><b>المتجر</b><span id="hsCoins">٠</span><button class="hbtn" id="hsClose">اقفل</button></div>
+      <div class="hsHead"><b>المتجر</b><span id="hsCoins">0</span><button class="hbtn" id="hsClose">اقفل</button></div>
       <div class="hsGrid" id="hsGrid"></div>
       <div class="hsNote">الكوينز بتتجمع من كل روند. اللي بتشتريه بيفضل محفوظ على الجهاز.</div>
     </div>
@@ -830,7 +909,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
 
   <div id="hubPassOv">
     <div id="hubPassCard">
-      <div class="hsHead"><b>باتل باس</b><span id="hpLv">لفل ١</span><button class="hbtn" id="hpClose">اقفل</button></div>
+      <div class="hsHead"><b>باتل باس</b><span id="hpLv">لفل 1</span><button class="hbtn" id="hpClose">اقفل</button></div>
       <div class="hpTrack" id="hpTrack"></div>
       <div class="hsNote">كل ليفل بيفتح مرحلة. المراحل اللي وصلتها وبتقبض جايزتها مرة واحدة.</div>
     </div>
@@ -1081,7 +1160,7 @@ function angLerp(a,b,t){let d=((b-a+Math.PI)%TAU+TAU)%TAU-Math.PI;return a+d*t;}
 
 /* ---------------- gl ---------------- */
 const cv=document.getElementById('cv');
-const gl=cv.getContext('webgl',{antialias:true,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:!!(location.search.indexOf('rec=')>=0)})
+const gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:false,powerPreference:'high-performance',preserveDrawingBuffer:!!(location.search.indexOf('rec=')>=0)})
       ||cv.getContext('experimental-webgl');
 if(!gl){document.getElementById('loading').textContent='المتصفح مش بيدعم WebGL';throw new Error('no webgl');}
 
@@ -1529,7 +1608,7 @@ function buildCharacter(o){
   /* the packs have different rest heights (1.87 vs 2.32 units), so normalise them: h then means
      the same world height whichever character it is */
   const pk=CHS[o.pi||0]||CHS[0];
-  const sc=((o.h||1.0)/3.33)*(1.870363/pk.H);
+  const sc=((o.h||1.0)/3.33)*(1.870363/pk.H)*1.78;
   return {h:o.h, id:o.id, wide:o.wide||1, pal:pal, skin:makeSkin(pal,o.tint,pk), pack:pk, sc:sc,
           gun:!!o.gun, animName:null, speed:o.speed||1, lastPhase:0, moving:false};
 }
@@ -1562,6 +1641,7 @@ function drawCharacter(ch, px,py,pz, rotY, phase, crouch, extraLean){
   const root=m4trs(px,py+bob+breath,pz,lean,rotY,0);
   for(const q of [0,1,2,4,5,6,8,9,10]) root[q]*=sc;
   if(ch.wide){ const wf=ch.wide; for(const q of [0,1,2,8,9,10]) root[q]*=wf; }
+  if(window.__OUTLINE!==false){ const _o=root.slice(); for(const _q of [0,5,10]) _o[_q]*=1.10; gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT); flat(mesh,_o,[3.2,3.2,3.4]); gl.cullFace(gl.BACK); gl.disable(gl.CULL_FACE); }
   flat(mesh, root);
   bindMesh(boxBuf);
 }
@@ -7214,7 +7294,7 @@ function micHookPeer(pc){
 
 
 
-/* ================= v125 hub ================= */
+/* ================= v130 hub ================= */
 /* ============================================================
    v100 — the arena kit
    everything the arena modes share: platforms, physics, camera, drawing.
@@ -7230,7 +7310,41 @@ const KIT={
 
 /* ---------- platforms ---------- */
 /* a platform is a box with a walkable top: {x,z,w,d,top,y0,alive,col} */
+
+/* ---------- v129: every world has its own ground ----------
+   the floor is 60% of the screen, so a flat lavender plane under a city sky reads as a bug.
+   plats that are neutral grey get the world's material; coloured gameplay blocks keep theirs. */
+const FLOOR_PAL={
+  beach:['#e8d6a8','#dcc794','#efdfb8'],
+  city:['#4a4f57','#3f444b','#585e66'],
+  shop:['#eef0f2','#dfe3e6','#f7f9fa'],
+  room:['#8a5a3b','#7a4e33','#96633f'],
+  island:['#5fa845','#529739','#6cb54e'],
+  snow:['#eef4fb','#dbe6f3','#f7fbff']
+};
+function hex2rgb(h){
+  if(!h) return [0.6,0.6,0.6];
+  if(typeof h!=='string') return h;
+  const n=parseInt(h.replace('#',''),16);
+  return [((n>>16)&255)/255,((n>>8)&255)/255,(n&255)/255];
+}
+function neutralish(col){
+  const c=Array.isArray(col)?col:hex2rgb(col);
+  const mx=Math.max(c[0],c[1],c[2]), mn=Math.min(c[0],c[1],c[2]);
+  return mx<0.02 || (mx-mn)/mx < 0.26;
+}
+function worldFloor(A,col,x,z,area){
+  if(!A||!A.id) return col;
+  const kind=worldKind(A.id);
+  const pal=FLOOR_PAL[kind]; if(!pal) return col;
+  if(!neutralish(col)) return col;
+  if(area!==undefined && area<1.6) return col;      /* a small block, not the ground */
+  const h=Math.abs(Math.sin((x||0)*12.9898+(z||0)*78.233)*43758.5453);
+  const i=Math.floor(h)%pal.length;
+  return hex2rgb(pal[i]);
+}
 function addPlat(A,x,z,w,d,top,y0,col){
+  if((window.__V||0)>=129) col=worldFloor(A,col,x,z,w*d);
   A.plats.push({x:x,z:z,w:w,d:d,top:top,y0:(y0===undefined?top-1.2:y0),alive:true,col:col||C('#b9b3a6'),t:0,hot:0});
   return A.plats[A.plats.length-1];
 }
@@ -7242,7 +7356,7 @@ function rebuild(A){
   const old=A.mesh;
   const b=new Builder();
   for(const p of A.plats){
-    if(!p.alive) continue;
+    if(!p.alive||p.hidden) continue;
     const h=Math.max(0.06,p.top-p.y0);
     if(p.round) b.prism(p.x,p.top-h,p.z,p.w/2,h,30,p.col);
     else b.box(p.x,p.top-h/2,p.z,p.w,h,p.d,p.col);
@@ -7257,7 +7371,7 @@ function supportOf(A,x,z,y){
   let best=null;
   for(let i=0;i<A.plats.length;i++){
     const p=A.plats[i];
-    if(!p.alive) continue;
+    if(!p.alive||p.deco) continue;
     var inside;
     if(p.round){ var rx=x-p.x, rz=z-p.z; inside=(rx*rx+rz*rz)<=(p.w/2)*(p.w/2); }
     else inside=(x>p.x-p.w/2 && x<p.x+p.w/2 && z>p.z-p.d/2 && z<p.z+p.d/2);
@@ -7285,7 +7399,7 @@ function topAt(A,x,z){
 function solidAt(A,x,z,y){
   for(let i=0;i<A.plats.length;i++){
     const p=A.plats[i];
-    if(!p.alive) continue;
+    if(!p.alive||p.deco) continue;
     var ins;
     if(p.round){ var qx=x-p.x, qz=z-p.z; ins=(qx*qx+qz*qz)<=(p.w/2)*(p.w/2); }
     else ins=(x>p.x-p.w/2 && x<p.x+p.w/2 && z>p.z-p.d/2 && z<p.z+p.d/2);
@@ -7345,35 +7459,53 @@ function playerDir(){
 /* ---------- camera + draw ---------- */
 function draw(A,chars,dt){
   const sky=A.sky||[0.10,0.13,0.20];
-  gl.clearColor(sky[0],sky[1],sky[2],1);
+  const hiV=(window.__V||0)>=127;
+  if(hiV) drawSky(A);
+  gl.clearColor(sky[0],sky[1],sky[2],hiV?0:1);
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   SKY.length=0; SKY.push(sky[0],sky[1],sky[2]); FOGC=(A.fog===undefined?0.18:A.fog);
   setLight();
+  /* v130: harsher key light and less fill, so the low-poly body reads as flat planes
+     instead of one soft blob */
+  if((window.__V||0)>=130){
+    try{ gl.uniform1f(U.uAmb,0.30); gl.uniform3f(U.uLight,0.46,0.66,0.30); }catch(e){}
+  }
   const asp=cv.width/Math.max(1,cv.height);
   const proj=m4persp(58*Math.PI/180,asp,0.08,190);
   const p=chars[0];
   const cam=A.cam||{};
-  const yaw=input.camYaw, boom=(cam.boom||KIT.camBoom);
+  const yaw=input.camYaw;
+  /* v130: the player has to read as the hero of the shot, so the rig comes in a little and
+     drops a little. the orbit rigs keep the whole field visible, they just get closer too. */
+  const CAMK=((window.__V||0)>=130)?0.85:1, CAMHK=((window.__V||0)>=130)?0.90:1;
+  const boom=(cam.boom||KIT.camBoom)*CAMK;
   if(cam.orbit){
     /* a fixed rig over the middle of the arena: it orbits with the drag, so the whole field
        stays on screen and the stick still means "away from the camera" */
-    const d=cam.orbit.dist, hh=cam.orbit.height;
-    camS.x=Math.sin(yaw)*d; camS.z=Math.cos(yaw)*d; camS.y=hh; camS.init=true;
+    const d=cam.orbit.dist*CAMK, hh=cam.orbit.height*CAMHK;
+    const shk=(typeof PART!=='undefined'?PART.shake:0);
+    camS.x=Math.sin(yaw)*d+(shk?(Math.random()-.5)*shk:0);
+    camS.z=Math.cos(yaw)*d+(shk?(Math.random()-.5)*shk:0);
+    camS.y=hh+(shk?(Math.random()-.5)*shk*0.7:0); camS.init=true;
     const view=m4lookAt(camS.x,camS.y,camS.z, 0,(cam.orbit.look===undefined?0.6:cam.orbit.look),0, 0,1,0);
     window.__cam={cx:+camS.x.toFixed(2),cy:+camS.y.toFixed(2),cz:+camS.z.toFixed(2),yaw:+yaw.toFixed(2),orbit:1};
     const proj2=m4persp(58*Math.PI/180,cv.width/Math.max(1,cv.height),0.08,190);
     _vpm=m4mul(proj2,view);
     bindMesh(boxBuf);
     if(A.mesh) flat(A.mesh,WORLD_M);
+    if(A.propMode) drawProps(A);
+    drawDeco(A);
     if(typeof A.extra==='function'){ try{ A.extra(dt); }catch(e){} }
+    PART.draw();
     bindMesh(boxBuf);
-    for(const c of chars){ if(c.out) continue; drawCharacter(c.ch,c.x,c.y,c.z,c.rotY,c.phase,0,c.run?0.10:0); }
+    for(const c of chars){ if(c.out) continue; drawCharacter(c.ch,c.x,c.y,c.z,c.rotY,c.phase,0,c.run?0.10:0); drawEyes(c); if(hiV) drawWeapon(c,A); if(c.swing>0) c.swing-=0.016; }
     return;
   }
-  const camH=(cam.height||KIT.camH), lookY=(cam.look===undefined?1.02:cam.look);
-  camS.x=p.x+Math.sin(yaw)*boom;
-  camS.z=p.z+Math.cos(yaw)*boom;
-  camS.y=p.y+camH;
+  const camH=(cam.height||KIT.camH)*CAMHK, lookY=(cam.look===undefined?1.02:cam.look);
+  const shk2=PART.shake;
+  camS.x=p.x+Math.sin(yaw)*boom+(shk2?(Math.random()-.5)*shk2:0);
+  camS.z=p.z+Math.cos(yaw)*boom+(shk2?(Math.random()-.5)*shk2:0);
+  camS.y=p.y+camH+(shk2?(Math.random()-.5)*shk2*0.7:0);
   /* camera collision: if a block sits between the eye and the player, lift the eye over it
      instead of ending up inside the block with nothing on screen */
   for(let it=0;it<3;it++){
@@ -7396,11 +7528,14 @@ function draw(A,chars,dt){
                 tx:+p.x.toFixed(2),ty:+p.y.toFixed(2),tz:+p.z.toFixed(2),yaw:+yaw.toFixed(2)};
   bindMesh(boxBuf);
   if(A.mesh) flat(A.mesh,WORLD_M);
+  if(A.propMode) drawProps(A);
   if(typeof A.extra==='function'){ try{ A.extra(dt); }catch(e){ window.__extraErr=String(e&&e.message||e); } }
+  PART.draw();
   bindMesh(boxBuf);
   for(const c of chars){
     if(c.out) continue;
     drawCharacter(c.ch, c.x,c.y,c.z, c.rotY, c.phase, 0, c.run?0.10:0);
+    drawEyes(c); if((window.__V||0)>=127) drawWeapon(c,A); if(c.swing>0) c.swing-=0.016;
   }
 }
 
@@ -7426,8 +7561,551 @@ function horizon(ctx,half,wallCol,apronTop){
   ctx.addPlat(-w-0.5,0,t,len,0.94,0.30,col);
   ctx.addPlat( w+0.5,0,t,len,0.94,0.30,col);
 }
-window.HUB_KIT={horizon:horizon,gemMesh:gemMesh,KIT:KIT,GRAV:KIT.GRAV,JUMP:KIT.JUMP,WALK:KIT.WALK,RUN:KIT.RUN,addPlat:addPlat,rebuild:rebuild,supportOf:supportOf,solidAt:solidAt,
-  step:step,playerDir:playerDir,draw:draw,topAt:topAt};
+
+/* ============================================================
+   v126 — the look: prop silhouettes, eyes, and the fx of dying
+   ============================================================ */
+
+/* ---------- prop silhouettes ----------
+   every obstacle stops being an anonymous beige box. ten shapes, each with its own
+   outline, so a barrel never reads as a shelf and a tree never reads as a rock. */
+defProp('barrel',(b,x,z,s,ry)=>{
+  const {P,R}=FX(b,x,z,ry), S=s;
+  R(0,0.02*S,0,0.30*S,0.66*S,12,'#7a4b2a');
+  R(0,0.68*S,0,0.28*S,0.06*S,12,'#5d3720');
+  for(const y of [0.16,0.34,0.52]) R(0,y*S,0,0.315*S,0.05*S,12,'#4a4f57');
+  R(0,0.72*S,0,0.24*S,0.04*S,12,'#c9a227');
+},0.64,0.64,0.76);
+
+defProp('drum',(b,x,z,s,ry)=>{
+  const {P,R}=FX(b,x,z,ry), S=s;
+  R(0,0.02*S,0,0.30*S,0.70*S,14,'#2f6f8f');
+  for(const y of [0.20,0.50]) R(0,y*S,0,0.315*S,0.06*S,14,'#e2e8ea');
+  R(0,0.73*S,0,0.26*S,0.04*S,14,'#1f4d63');
+},0.64,0.64,0.78);
+
+defProp('xbox',(b,x,z,s,ry)=>{
+  const {P}=FX(b,x,z,ry), S=s;
+  P(0,0.31*S,0,0.72*S,0.62*S,0.62*S,'#c69a63');
+  P(0,0.63*S,0,0.66*S,0.03*S,0.56*S,'#a97c48');
+  P(0,0.31*S,0,0.10*S,0.60*S,0.64*S,'#e6d3ae',ry+0.8);
+  P(0,0.31*S,0,0.10*S,0.60*S,0.64*S,'#e6d3ae',ry-0.8);
+},0.74,0.64,0.66);
+
+defProp('cart',(b,x,z,s,ry)=>{
+  const {P}=FX(b,x,z,ry), S=s;
+  P(0,0.60*S,0,0.78*S,0.06*S,0.60*S,'#b7bec4');
+  P(0,0.40*S,0,0.78*S,0.04*S,0.60*S,'#b7bec4');
+  for(const sx of [-0.38,0.38]) P(sx*S,0.50*S,0,0.04*S,0.26*S,0.60*S,'#9aa2a8');
+  for(const sz of [-0.29,0.29]) P(0,0.50*S,sz*S,0.78*S,0.26*S,0.04*S,'#9aa2a8');
+  P(0,0.30*S,0,0.74*S,0.04*S,0.56*S,'#e07a3c');
+  P(0,0.74*S,0,0.80*S,0.05*S,0.05*S,'#e07a3c');
+  for(const sx of [-0.30,0.30]) for(const sz of [-0.22,0.22]) P(sx*S,0.08*S,sz*S,0.12*S,0.16*S,0.10*S,'#3a3f47');
+},0.84,0.66,0.80);
+
+defProp('shelf',(b,x,z,s,ry)=>{
+  const {P}=FX(b,x,z,ry), S=s;
+  for(const sx of [-0.44,0.44]) P(sx*S,0.60*S,0,0.06*S,1.20*S,0.42*S,'#8d949b');
+  for(const y of [0.12,0.46,0.80,1.14]) P(0,y*S,0,0.94*S,0.05*S,0.44*S,'#c8ced4');
+  for(let k=0;k<4;k++) P(-0.30*S+k*0.20*S,0.24*S,0,0.14*S,0.20*S,0.30*S,['#d94f3d','#3f8fd0','#f0b429','#59b06a'][k]);
+  P(0,1.22*S,0,0.98*S,0.06*S,0.46*S,'#7f868d');
+},0.98,0.46,1.26);
+
+
+defProp('car',(b,x,z,s,ry)=>{
+  const {P}=FX(b,x,z,ry), S=s;
+  P(0,0.34*S,0,0.92*S,0.30*S,1.70*S,'#d0503c');
+  P(0,0.60*S,0,0.80*S,0.26*S,0.86*S,'#e8eef2');
+  P(0,0.62*S,0.10*S,0.82*S,0.20*S,0.70*S,'#9fd0e8');
+  for(const sx of [-0.42,0.42]) for(const sz of [-0.58,0.58]) P(sx*S,0.16*S,sz*S,0.16*S,0.30*S,0.34*S,'#22262c');
+  P(0,0.30*S,0.88*S,0.70*S,0.10*S,0.06*S,'#ffe27a');
+  P(0,0.30*S,-0.88*S,0.70*S,0.10*S,0.06*S,'#c93a2a');
+},1.00,1.90,0.90);
+defProp('sofa',(b,x,z,s,ry)=>{
+  const {P}=FX(b,x,z,ry), S=s;
+  P(0,0.22*S,0,1.30*S,0.34*S,0.62*S,'#7a4f9c');
+  P(0,0.46*S,-0.26*S,1.34*S,0.44*S,0.16*S,'#8a5cae');
+  for(const sx of [-0.62,0.62]) P(sx*S,0.34*S,0,0.16*S,0.34*S,0.62*S,'#6b4489');
+  for(const sx of [-0.52,0.52]) P(sx*S,0.16*S,0.20*S,0.30*S,0.20*S,0.26*S,'#5a3a72');
+  for(const sx of [-0.50,0.50]) P(sx*S,0.04*S,0,0.10*S,0.08*S,0.10*S,'#3a2a44');
+},1.36,0.66,0.72);
+defProp('bench',(b,x,z,s,ry)=>{
+  const {P}=FX(b,x,z,ry), S=s;
+  P(0,0.34*S,0,1.20*S,0.08*S,0.40*S,'#c08d5f');
+  P(0,0.60*S,-0.16*S,1.20*S,0.28*S,0.07*S,'#a97a4e');
+  for(const sx of [-0.48,0.48]) P(sx*S,0.16*S,0,0.09*S,0.34*S,0.30*S,'#6b6f76');
+},1.22,0.42,0.72);
+defProp('tree',(b,x,z,s,ry)=>{
+  const {P,R}=FX(b,x,z,ry), S=s;
+  R(0,0.02*S,0,0.16*S,1.05*S,8,'#6b4a2a');
+  R(0,0.85*S,0,0.70*S,0.55*S,7,'#2f7d3a');
+  R(0,1.28*S,0,0.52*S,0.50*S,7,'#3d9b48');
+  R(0,1.66*S,0,0.30*S,0.42*S,7,'#54b85c');
+},1.30,1.30,1.95);
+
+defProp('rock',(b,x,z,s,ry)=>{
+  const {P,R}=FX(b,x,z,ry), S=s;
+  P(0,0.22*S,0,0.86*S,0.44*S,0.72*S,'#8a8f96',ry+0.3);
+  P(0.18*S,0.46*S,0.06*S,0.54*S,0.34*S,0.50*S,'#9aa0a7',ry-0.5);
+  P(-0.22*S,0.34*S,-0.10*S,0.40*S,0.28*S,0.36*S,'#767c83',ry+0.9);
+},0.90,0.76,0.62);
+
+defProp('lampost',(b,x,z,s,ry)=>{
+  const {P,R}=FX(b,x,z,ry), S=s;
+  R(0,0.02*S,0,0.10*S,2.30*S,8,'#5b6169');
+  P(0,2.32*S,0,0.44*S,0.08*S,0.16*S,'#5b6169');
+  P(0.18*S,2.26*S,0,0.22*S,0.14*S,0.26*S,'#ffe9a8');
+  P(0,0.10*S,0,0.34*S,0.18*S,0.34*S,'#4a5058');
+},0.46,0.46,2.40);
+
+defProp('fence',(b,x,z,s,ry)=>{
+  const {P}=FX(b,x,z,ry), S=s;
+  for(const sx of [-0.42,0.42]) P(sx*S,0.46*S,0,0.10*S,0.92*S,0.12*S,'#8a6238');
+  for(const y of [0.28,0.62]) P(0,y*S,0,1.00*S,0.10*S,0.08*S,'#a8794a');
+  for(let k=-1;k<2;k++) P(k*0.28*S,0.48*S,0,0.07*S,0.80*S,0.06*S,'#b98a56');
+},1.02,0.16,0.94);
+
+/* which modes get real props instead of boxes: arenas whose obstacles are things */
+const PROP_MODES={hideseek:1,ffa:1,sumo:1,collect:1,capture:1,shoot:1,snow:1,teamhunt:1};
+function hash2(x,z){ const h=Math.sin((x||0)*12.9898+(z||0)*78.233)*43758.5453; return Math.abs(h|0); }
+function decorateProps(A){
+  if(!A||!A.propMode) return;
+  const list=['crate','barrel','xbox','cart','shelf','tree','rock','lampost','drum','fence'];
+  for(const p of A.plats){
+    if(p.propDone) continue; p.propDone=true;
+    if(p.hidden||!p.alive) continue;
+    if(!(p.top>=0.45 && p.w<=6.2 && p.d<=6.2 && (p.top-(p.y0||0))<=5.2)) continue;
+    if(p.w<0.8||p.d<0.8) continue;
+    const t=list[hash2(p.x,p.z)%list.length], pm=PROP[t];
+    if(!pm) continue;
+    p.propType=t;
+    p.ps=Math.min(p.w/(pm.w||1), p.d/(pm.d||1));
+    p.ph=(pm.h||1)*p.ps;
+    p.ry=(hash2(p.z,p.x)%4)*Math.PI/2;
+    p.hidden=true;                       /* the plain box is gone, the prop stands in its place */
+  }
+}
+function drawProps(A){
+  for(const p of A.plats){
+    if(!p.alive||!p.propType) continue;
+    drawProp(p.propType, p.x, p.top-p.ph, p.z, p.ry||0, p.ps||1);
+  }
+}
+
+/* ---------- big eyes ----------
+   the whole face changes with two white balls and a black pupil each */
+let EYE_W=null, EYE_B=null;
+function eyeMeshes(){
+  if(EYE_W) return;
+  const a=new Builder(); a.ball(0,0,0,1,C('#ffffff'),10,7,1,1,0.72); EYE_W=a.build();
+  const b2=new Builder(); b2.ball(0,0,0,1,C('#141210'),9,6,1,1,0.80); EYE_B=b2.build();
+}
+function eyeMetrics(CH){
+  if(!CH) return {eyeY:2.05,fwd:0.46,side:0.17,ew:0.21,eh:0.25};
+  if(CH.__eye) return CH.__eye;
+  const P=CH.pos; let ymin=1e9,ymax=-1e9;
+  for(let i=1;i<P.length;i+=3){ const y=P[i]; if(y<ymin)ymin=y; if(y>ymax)ymax=y; }
+  const H=ymax-ymin;
+  let hz=-1e9, hw=0;
+  for(let i=0;i<P.length;i+=3){ if(P[i+1]>ymin+H*0.80){ if(P[i+2]>hz)hz=P[i+2]; const ax=Math.abs(P[i]); if(ax>hw)hw=ax; } }
+  const M={H:H,eyeY:ymin+H*0.848, fwd:hz*0.90, side:hw*0.35, ew:hw*0.40, eh:H*0.096};
+  CH.__eye=M; return M;
+}
+function drawEyes(c){
+  if(!c||!c.ch) return;
+  eyeMeshes();
+  const inst=c.ch, CH=inst.pk||(window.CHS&&CHS[0]);
+  const sc=inst.sc||((c.h||1.0)/3.33);
+  const M=eyeMetrics(CH);
+  const cfg=window.__eyeCfg||M;
+  const ry=c.rotY||0;
+  const fx2=Math.sin(ry), fz2=Math.cos(ry);
+  const rx2=Math.cos(ry), rz2=-Math.sin(ry);
+  const y=c.y+cfg.eyeY*sc;
+  const fwd=cfg.fwd*sc, side=cfg.side*sc, ew=cfg.ew*sc, eh=cfg.eh*sc;
+  /* the model's face looks down its own +X axis, so the face plane is the rig's right vector */
+  const F=[rx2,rz2], S=[fx2,fz2];
+  for(const sg of [-1,1]){
+    const x=c.x+F[0]*fwd+S[0]*side*sg, z=c.z+F[1]*fwd+S[1]*side*sg;
+    flat(EYE_W, m4s(x,y,z,ew,eh,ew*0.72), [1,1,1]);
+    const px2=x+F[0]*ew*0.62, pz2=z+F[1]*ew*0.62;
+    flat(EYE_B, m4s(px2,y-eh*0.04,pz2, ew*0.40, eh*0.44, ew*0.34), [1,1,1]);
+  }
+  bindMesh(boxBuf);
+}
+
+
+/* ---------- the sky ----------
+   every arena gets its own time of day: a real gradient, not one flat fill. night arenas get
+   stars, sunset arenas get a warm horizon band, indoor worlds get a ceiling haze. */
+const SKYB={key:'',mesh:null,stars:null,sun:null};
+const SKY_KIND={};
+function skyKindFor(id){
+  if(SKY_KIND[id]) return SKY_KIND[id];
+  const night={tnt:1,bombs:1,blocksfall:1,lava:1,spleef:1};
+  const sunset={ffa:1,sumo:1,capture:1,teamhunt:1,greenlight:1,collect:1,obstfloor:1,parkour:1,shoot:1,blockparty:1,memorize:1};
+  const indoor={hideseek:1,hide:1,snow:1};
+  const k=night[id]?'night':(sunset[id]?'sunset':'day');
+  SKY_KIND[id]=k; return k;
+}
+function skyPalette(kind,base){
+  const b=base||[0.10,0.13,0.20];
+  if(kind==='night') return {top:[0.03,0.04,0.10],mid:[0.06,0.08,0.17],hor:[0.12,0.13,0.24],stars:1};
+  if(kind==='sunset') return {top:[0.20,0.12,0.34],mid:[0.72,0.34,0.34],hor:[1.0,0.60,0.26],stars:0};
+  if(kind==='day') return {top:[0.26,0.52,0.86],mid:[0.44,0.68,0.94],hor:[0.74,0.88,0.98],stars:0};
+  return {top:[b[0]*0.7,b[1]*0.7,b[2]*0.8],mid:b,hor:[Math.min(1,b[0]*1.5),Math.min(1,b[1]*1.5),Math.min(1,b[2]*1.5)],stars:0};
+}
+function buildSky(kind,base){
+  const pal=skyPalette(kind,base), N=16, b=new Builder();
+  const mix=(a,c,t)=>[a[0]+(c[0]-a[0])*t,a[1]+(c[1]-a[1])*t,a[2]+(c[2]-a[2])*t];
+  for(let i=0;i<N;i++){
+    const t=i/(N-1);                       /* 0 = bottom of screen, 1 = top */
+    /* the horizon sits a little above the middle of the screen, so the warm band has to
+       live just above it: a gradient that fades out below the floor is a wasted gradient */
+    let col;
+    if(t<0.76){ col=pal.hor; }
+    else if(t<0.90){ col=mix(pal.hor,pal.mid,(t-0.76)/0.14); }
+    else { col=mix(pal.mid,pal.top,(t-0.90)/0.10); }
+    const y=-1.05+t*2.1;
+    b.box(0,y,0.6,2.4,2.1/N*1.06,0.02,[col[0],col[1],col[2]]);
+  }
+  SKYB.mesh=b.build();
+  SKYB.stars=null;
+  if(kind==='sunset'){
+    const sun=new Builder();
+    sun.prism(0,0.62,0.5,0.17,0.02,14,[1.0,0.86,0.55]);
+    sun.prism(0,0.60,0.5,0.26,0.02,14,[1.0,0.62,0.30]);
+    SKYB.sun=sun.build();
+  } else SKYB.sun=null;
+  if(pal.stars){
+    const st=new Builder();
+    let seed=12345;
+    const rnd=()=>{ seed=(seed*1103515245+12345)&0x7fffffff; return seed/0x7fffffff; };
+    for(let i=0;i<70;i++){
+      const x=(rnd()*2-1)*1.15, y=0.05+rnd()*1.0, sz=0.006+rnd()*0.012;
+      st.box(x,y,0.55,sz,sz,0.01,[1,1,1]);
+    }
+    SKYB.stars=st.build();
+  }
+  SKYB.key=kind+'|'+((base||[]).join(','));
+}
+function drawSky(A){
+  /* the sky is painted behind the canvas: the clear leaves the alpha at zero and a css
+     gradient shows through, so a gradient costs nothing per frame and the horizon band
+     lands exactly where the camera puts it */
+  const kind=skyKindFor(A.id||A.modeId||'');
+  const key=kind+'|'+((A.sky||[]).join(','));
+  if(SKYB.key!==key){ SKYB.key=key; skyCss(kind,A.sky); }
+}
+let _skyEl=null;
+function skyCss(kind,base){
+  const pal=skyPalette(kind,base);
+  const rgb=c=>'rgb('+Math.round(c[0]*255)+','+Math.round(c[1]*255)+','+Math.round(c[2]*255)+')';
+  if(!_skyEl) _skyEl=document.getElementById('cv');
+  if(!_skyEl) return;
+  let g='linear-gradient(to bottom,'+rgb(pal.top)+' 0%,'+rgb(pal.mid)+' 34%,'+rgb(pal.hor)+' 62%,'+rgb(pal.hor)+' 100%)';
+  if(kind==='night'){
+    /* stars: a scatter of tiny dots, cheaper and sharper than meshes at this size */
+    let seed=987654321, dots=[];
+    const rnd=()=>{ seed=(seed*1103515245+12345)&0x7fffffff; return seed/0x7fffffff; };
+    for(let i=0;i<64;i++){
+      const x=(rnd()*100).toFixed(1), y=(rnd()*46).toFixed(1), r=(rnd()<0.25?1.4:0.9).toFixed(1);
+      dots.push('radial-gradient('+r+'px '+r+'px at '+x+'% '+y+'%, rgba(255,255,255,.95), rgba(255,255,255,0) 70%)');
+    }
+    g=dots.join(',')+','+g;
+  }
+  if(kind==='sunset'){
+    g='radial-gradient(22vmax 22vmax at 50% 40%, rgba(255,214,140,.95), rgba(255,150,70,.45) 45%, rgba(255,120,60,0) 70%),'+g;
+  }
+  _skyEl.style.background=g;
+}
+
+/* ---------- a weapon in his hand ----------
+   a shape you can read at a glance plus a swing that lands when he hits somebody. */
+const WPN={};
+function weaponMesh(kind){
+  if(WPN[kind]) return WPN[kind];
+  const b=new Builder();
+  if(kind==='gun'){
+    b.box(0,0.00,0,0.09,0.11,0.30,C('#2f3540'));
+    b.box(0,0.06,-0.20,0.06,0.06,0.20,C('#9aa3ad'));
+    b.box(0,-0.11,0.06,0.08,0.20,0.09,C('#3d4550'));
+    b.box(0,0.07,0.10,0.05,0.05,0.10,C('#c9a13a'));
+  } else if(kind==='bat'){
+    b.prism(0,0.10,0,0.045,0.34,7,C('#6b4426'));
+    b.prism(0,0.44,0,0.075,0.34,7,C('#c98d5e'));
+    b.prism(0,0.78,0,0.095,0.30,7,C('#d9ae7c'));
+    b.prism(0,0.92,0,0.10,0.12,7,C('#c98d5e'));
+    b.box(0,0.02,0,0.10,0.05,0.10,C('#3a2a20'));
+  } else {
+    b.box(0,0.00,0,0.055,0.30,0.055,C('#2f2a26'));      /* grip */
+    b.box(0,0.17,0,0.24,0.045,0.09,C('#c9a13a'));       /* guard */
+    b.box(0,0.62,0,0.075,0.92,0.028,C('#e8f0fa'));      /* blade */
+    b.box(0,1.10,0,0.055,0.14,0.022,C('#f8fbff'));      /* tip */
+  }
+  WPN[kind]=b.build(); return WPN[kind];
+}
+function weaponKindFor(A){
+  const id=A.id||A.modeId||'';
+  if(id==='shoot'||id==='teamhunt') return 'gun';
+  if(id==='ffa'||id==='sumo'||id==='capture') return 'bat';
+  return 'katana';
+}
+/* hand point in the character's own frame: the model faces its +X, its right is +Z */
+function drawWeapon(c,A,t){
+  if(!c||!c.ch||c.out) return;
+  const kind=weaponKindFor(A||{});
+  const mesh=weaponMesh(kind);
+  const sc=c.ch.sc||((c.h||1)/3.33);
+  const ry=c.rotY||0;
+  const F=[Math.cos(ry),-Math.sin(ry)], S=[Math.sin(ry),Math.cos(ry)];
+  const swing=c.swing>0?Math.sin((1-c.swing/0.34)*Math.PI):0;
+  const hx=c.x+F[0]*0.12*sc+S[0]*0.60*sc;
+  const hz=c.z+F[1]*0.12*sc+S[1]*0.60*sc;
+  const hy=c.y+0.86*sc;
+  /* built from a basis instead of euler angles: the weapon points down and forward in the
+     hand, never across the face, and the swing sweeps it forward */
+  const dir=[F[0]*(0.55+0.9*swing), -0.92+0.7*swing, F[1]*(0.55+0.9*swing)];
+  let dl=Math.hypot(dir[0],dir[1],dir[2])||1; dir[0]/=dl; dir[1]/=dl; dir[2]/=dl;
+  const ax=[dir[2],0,-dir[0]]; let al=Math.hypot(ax[0],ax[2])||1; ax[0]/=al; ax[2]/=al;
+  const bx=[dir[1]*ax[2]-dir[2]*0, dir[2]*ax[0]-dir[0]*ax[2], dir[0]*0-dir[1]*ax[0]];
+  const k=sc*1.15;
+  const m=[ax[0]*k,ax[1]*k,ax[2]*k,0, dir[0]*k,dir[1]*k,dir[2]*k,0, bx[0]*k,bx[1]*k,bx[2]*k,0, hx,hy,hz,1];
+  flat(mesh,m,[1,1,1]);
+  bindMesh(boxBuf);
+}
+
+
+/* ---------- v128: a world around every arena ----------
+   the same playfield, but it does not float in a void: sand and water, a city street,
+   a shop, a room. all of it sits outside the arena so it can never be walked on. */
+const WORLD_OF={};
+function worldKind(id){
+  if(WORLD_OF[id]) return WORLD_OF[id];
+  const beach={hideseek:1,hide:1,snow:1,collect:1};
+  const island={sumo:1,capture:1,tnt:1};
+  const city={ffa:1,shoot:1,teamhunt:1,blockparty:1};
+  const shop={obstfloor:1,blocksfall:1,spleef:1,bombs:1,parkour:1,greenlight:1};
+  const room={lava:1,memorize:1,hide:1};
+  const k=beach[id]?'beach':(island[id]?'island':(city[id]?'city':(shop[id]?'shop':(room[id]?'room':'city'))));
+  WORLD_OF[id]=k; return k;
+}
+function decorateWorld(A){
+  if(!A||(window.__V||0)<128) return;
+  if(A.worldDone) return; A.worldDone=true;
+  const kind=worldKind(A.id||'');
+  const R=Math.max(16,(A.A||16));
+  const ring=(n,r0,r1,fn)=>{ for(let i=0;i<n;i++){ const a=i/n*Math.PI*2+(Math.random()*0.3); const r=r0+Math.random()*(r1-r0); fn(Math.cos(a)*r,Math.sin(a)*r,a); } };
+  if(kind==='beach'){
+    A.plats.push({x:0,y:0,z:0,w:400,d:400,top:-0.55,y0:-1.6,alive:true,col:C('#2fb6c9'),hidden:true,water:1,deco:1});
+    ring(14,R+3,R+16,(x,z,a)=>{
+      const p={x:x,y:0,z:z,w:2.4,d:2.4,top:0.15+Math.random()*0.5,y0:-1.2,alive:true,col:C('#e8d6a8'),deco:1};
+      A.plats.push(p);
+      A.deco=A.deco||[]; A.deco.push({x:x,z:z,y:p.top,t:(Math.random()<0.55?'tree':'rock'),s:1.4+Math.random()*0.8});
+    });
+  } else if(kind==='island'){
+    ring(10,R+2,R+9,(x,z)=>{
+      const p={x:x,y:0,z:z,w:2.0+Math.random()*1.6,d:2.0+Math.random()*1.6,top:-0.2+Math.random()*1.4,y0:-3,alive:true,col:C('#6b5a3e'),deco:1};
+      A.plats.push(p);
+      A.deco=A.deco||[]; A.deco.push({x:x,z:z,y:p.top,t:(Math.random()<0.5?'rock':'tree'),s:1.3+Math.random()*0.9});
+    });
+  } else if(kind==='city'){
+    ring(16,R+2,R+18,(x,z)=>{
+      const h=3+Math.random()*9, w=2.6+Math.random()*2.2;
+      A.plats.push({x:x,y:0,z:z,w:w,d:w,top:h,y0:-1,alive:true,col:C(Math.random()<0.5?'#5d6472':'#6f7686'),deco:1});
+      A.deco=A.deco||[]; A.deco.push({x:x,z:z,y:h,t:'lampost',s:1.2});
+    });
+  } else if(kind==='shop'){
+    ring(18,R+2,R+14,(x,z,i)=>{
+      A.plats.push({x:x,y:0,z:z,w:1.4,d:1.4,top:1.6+Math.random()*0.4,y0:0,alive:true,col:C('#8d949b'),deco:1});
+      A.deco=A.deco||[]; A.deco.push({x:x,z:z,y:1.7,t:(Math.random()<0.5?'shelf':'crate'),s:1.1});
+    });
+  } else {
+    /* a room: four long walls, a rug and a lamp in each corner */
+    const W=R+3.2;
+    A.plats.push({x:0,y:0,z:-W,w:W*2,d:0.6,top:2.6,y0:0,alive:true,col:C('#8a7f74'),deco:1});
+    A.plats.push({x:0,y:0,z: W,w:W*2,d:0.6,top:2.6,y0:0,alive:true,col:C('#8a7f74'),deco:1});
+    A.plats.push({x:-W,y:0,z:0,w:0.6,d:W*2,top:2.6,y0:0,alive:true,col:C('#8a7f74'),deco:1});
+    A.plats.push({x: W,y:0,z:0,w:0.6,d:W*2,top:2.6,y0:0,alive:true,col:C('#8a7f74'),deco:1});
+    for(const s of [[-1,-1],[1,-1],[-1,1],[1,1]]) A.deco=(A.deco||[]).concat([{x:s[0]*(W-1),z:s[1]*(W-1),y:0,t:'lampost',s:1.1}]);
+  }
+  groundDeco(A,kind,R);
+}
+/* floor dressing: the world has to exist where the player actually walks, not only at the rim */
+function groundDeco(A,kind,R){
+  let g=0;
+  for(const p of A.plats){ if(!p.deco && p.alive && p.w*p.d>=6 && p.top>g) g=p.top; }
+  const put=(t,s)=>{ const a=Math.random()*Math.PI*2, r=R*(0.42+Math.random()*0.46);
+    A.deco=A.deco||[]; A.deco.push({x:Math.cos(a)*r,z:Math.sin(a)*r,y:g,t:t,s:s}); };
+  const sets={
+    beach:[['tree',1.5],['tree',1.2],['tree',1.1],['crate',0.9],['crate',0.8],['rock',1.0],['barrel',0.8],['rock',0.9]],
+    island:[['tree',1.3],['rock',1.1],['tree',1.0],['rock',0.9]],
+    city:[['car',1.0],['car',0.95],['lampost',1.0],['lampost',1.0],['bench',0.9],['car',1.0],['bench',0.8],['lampost',0.95],['bench',0.85],['car',0.9]],
+    shop:[['shelf',1.0],['shelf',0.9],['cart',0.9],['crate',0.8],['shelf',0.95],['cart',0.8],['shelf',0.85],['crate',0.75],['shelf',1.0],['cart',0.85],['shelf',0.9]],
+    room:[['sofa',1.0],['sofa',0.9],['lampost',0.9],['bench',0.9],['crate',0.7],['sofa',0.85]],
+    snow:[['tree',1.4],['tree',1.1],['rock',1.0],['barrel',0.8]]
+  };
+  /* paint on the ground: road markings, tile seams, a rug. it is what makes a floor read
+     as a street or a shop instead of a coloured plane */
+  const paint=(x,z,w,d,col)=>{ A.plats.push({x:x,y:0,z:z,w:w,d:d,top:g+0.02,y0:g+0.01,alive:true,col:C(col),deco:1}); };
+  if(kind==='city'){
+    for(let i=-1;i<=1;i++) paint(i*R*0.5,0,0.20,R*1.7,'#e9e2c8');
+    for(let i=0;i<6;i++) paint(R*0.62, -R*0.45+i*R*0.18, R*0.34, 0.16, '#e9e2c8');
+  } else if(kind==='shop'){
+    for(let i=-2;i<=2;i++) paint(i*R*0.30,0,0.10,R*1.7,'#c9ced4');
+    for(let i=-2;i<=2;i++) paint(0,i*R*0.30,R*1.7,0.10,'#c9ced4');
+  } else if(kind==='room'){
+    paint(0,0,R*0.62,R*0.46,'#8a3f4a'); paint(0,0,R*0.54,R*0.38,'#a34c58');
+  } else if(kind==='beach'){
+    for(let i=0;i<4;i++) paint((Math.random()-0.5)*R, (Math.random()-0.5)*R, R*0.12, R*0.12, '#cbb98f');
+  }
+  const set=sets[kind]||sets.city;
+  for(const it of set) put(it[0],it[1]);
+  /* two more close in, so the middle of the arena is not a bare plane */
+  for(let i=0;i<2;i++){
+    const a=(i*2.1)+Math.random(), r=R*(0.20+Math.random()*0.18);
+    A.deco.push({x:Math.cos(a)*r,z:Math.sin(a)*r,y:g,t:set[i%set.length][0],s:(set[i%set.length][1]||1)*0.9});
+  }
+}
+function drawDeco(A){
+  if(!A||!A.deco) return;
+  for(const d of A.deco){ if(PROP[d.t]) drawProp(d.t,d.x,d.y,d.z,0,d.s||1); }
+  bindMesh(boxBuf);
+}
+
+/* ---------- hazards ----------
+   the rule the player has to read without a tutorial: anything that can kill you glows
+   red/orange and moves; anything safe is wood, stone or grass and stands still. */
+let HAZ_BOMB=null, HAZ_RING=null, HAZ_HOT=null;
+function bombMesh(){
+  if(HAZ_BOMB) return HAZ_BOMB;
+  const b=new Builder();
+  b.ball(0,0,0,0.36,C('#4a4f57'),10,7,1,1,1);
+  b.prism(0,0.32,0,0.22,0.08,8,C('#3b2b26'));
+  b.box(0,0.40,0,0.07,0.18,0.07,C('#8b7a5a'));
+  b.prism(0,0.54,0,0.13,0.16,6,C('#ffb02a'));
+  HAZ_BOMB=b.build(); return HAZ_BOMB;
+}
+function ringMesh(){
+  if(HAZ_RING) return HAZ_RING;
+  /* a ring of blocks, not a filled disc: a warning circle, not a red puddle */
+  const b=new Builder(), N=26;
+  for(let i=0;i<N;i++){
+    const a=i/N*Math.PI*2;
+    b.box(Math.cos(a),0,Math.sin(a),0.10,0.05,0.10,C('#ff3a14'));
+  }
+  HAZ_RING=b.build(); return HAZ_RING;
+}
+function hotMesh(){
+  if(HAZ_HOT) return HAZ_HOT;
+  const b=new Builder(); b.box(0,0,0,1,1,1,C('#ff8a1e')); HAZ_HOT=b.build(); return HAZ_HOT;
+}
+/* a falling bomb: iron body, burning fuse, and a red ring on the ground it will hit */
+function drawBomb(b,t,blast){
+  const m=bombMesh(), pulse=0.86+Math.sin((t||0)*13)*0.10;
+  /* how far the camera is decides how big it may look: a bomb that falls right past the
+     lens used to fill a quarter of the screen and read as a bug */
+  const dx=b.x-(camS.x||0), dy=b.y-(camS.y||0), dz=b.z-(camS.z||0);
+  const dist=Math.sqrt(dx*dx+dy*dy+dz*dz);
+  if(dist<2.4) return;
+  const k=Math.min(1, Math.max(0.42, dist/9));
+  flat(m, m4s(b.x,b.y,b.z,pulse*k,pulse*k,pulse*k), [1,1,1]);
+  if(b.y<7.5) flat(m, m4s(b.x,b.y,b.z,pulse*k*0.55,pulse*k*0.55,pulse*k*0.55), [2.6,1.0,0.35]);
+  bindMesh(boxBuf);
+  const rr=(blast||2.0);
+  flat(ringMesh(), m4s(b.x,1.21,b.z,rr,1,rr), [2.0,0.55,0.35]);
+}
+/* a block that is about to go red-hot under your feet */
+function drawHot(x,y,z,w,d,pulse){
+  const m=hotMesh();
+  flat(m, m4s(x,y+0.02,z,w,0.05,d), [2.6,0.9+pulse*0.8,0.5]);
+}
+
+/* ---------- fx: shards, blood, dust, coins ----------
+   dying is not a disappearance: the body breaks into low-poly pieces that fly,
+   fall, bounce and only then fade. */
+const PART={sh:[],bl:[],du:[],co:[],shake:0,hurt:0,t:0,mesh:null};
+function partCube(){
+  if(PART.mesh) return PART.mesh;
+  const b=new Builder(); b.box(0,0,0,1,1,1,C('#ffffff')); PART.mesh=b.build(); return PART.mesh;
+}
+function partPush(arr,o){ if(arr.length>300) arr.shift(); arr.push(o); }
+function partShards(x,y,z,pal,n){
+  const P=(pal&&pal.length)?pal:[C('#d1503c'),C('#2b3450'),C('#c98d5e')];
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2, sp=1.7+Math.random()*3.2;
+    partPush(PART.sh,{x:x+(Math.random()-.5)*.5,y:y+.28+Math.random()*.80,z:z+(Math.random()-.5)*.5,
+      vx:Math.cos(a)*sp,vy:2.1+Math.random()*2.9,vz:Math.sin(a)*sp,
+      s:.15+Math.random()*.20,rx:Math.random()*6,ry:Math.random()*6,vr:(Math.random()-.5)*11,
+      t:0,life:1.5+Math.random()*.9,col:P[(Math.random()*P.length)|0]});
+  }
+}
+function partBlood(x,y,z,n,dx,dz){
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2, sp=.8+Math.random()*2.4;
+    partPush(PART.bl,{x:x+(Math.random()-.5)*.3,y:y+.55+Math.random()*.45,z:z+(Math.random()-.5)*.3,
+      vx:Math.cos(a)*sp+(dx||0)*1.5,vy:1.3+Math.random()*2.3,vz:Math.sin(a)*sp+(dz||0)*1.5,
+      s:.085+Math.random()*.10,t:0,life:.9+Math.random()*.6,col:C('#c8140f')});
+  }
+}
+function partDust(x,y,z,n){
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2, sp=.5+Math.random()*1.3;
+    partPush(PART.du,{x:x+(Math.random()-.5)*.5,y:y+.05,z:z+(Math.random()-.5)*.5,
+      vx:Math.cos(a)*sp,vy:.45+Math.random()*.85,vz:Math.sin(a)*sp,
+      s:.11+Math.random()*.13,t:0,life:.5+Math.random()*.35,col:C('#d3cab8')});
+  }
+}
+function partCoins(x,y,z,n){
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2, sp=.5+Math.random()*1.6;
+    partPush(PART.co,{x:x,y:y+.6,z:z,vx:Math.cos(a)*sp,vy:3.1+Math.random()*2.2,vz:Math.sin(a)*sp,
+      s:.115,t:0,life:1.3+Math.random()*.6,col:C('#ffcf3f'),ry:Math.random()*6,spin:6+Math.random()*7});
+  }
+}
+function partStep(arr,dt,g,bounce){
+  for(let i=arr.length-1;i>=0;i--){
+    const p=arr[i]; p.t+=dt;
+    if(p.t>=p.life){ arr.splice(i,1); continue; }
+    p.vy-=g*dt;
+    p.x+=p.vx*dt; p.y+=p.vy*dt; p.z+=p.vz*dt;
+    if(p.vr) p.rx+=p.vr*dt;
+    if(p.spin) p.ry+=p.spin*dt;
+    if(p.y<0.07){ p.y=0.07; p.vy=Math.abs(p.vy)*bounce; p.vx*=.62; p.vz*=.62; if(p.vr) p.vr*=.5; if(p.spin) p.spin*=.6; }
+  }
+}
+PART.shards=partShards; PART.blood=partBlood; PART.dust=partDust; PART.coins=partCoins;
+PART.update=function(dt){
+  PART.t+=dt;
+  if(PART.shake>0) PART.shake=Math.max(0,PART.shake-dt*2.3);
+  if(PART.hurt>0) PART.hurt=Math.max(0,PART.hurt-dt*2.6);
+  partStep(PART.sh,dt,26,0.36); partStep(PART.bl,dt,30,0.16);
+  partStep(PART.co,dt,24,0.30); partStep(PART.du,dt,5,0.20);
+};
+function partDraw(arr,kind){
+  const m=partCube();
+  for(const p of arr){
+    const k=p.t/p.life;
+    let s=p.s;
+    if(kind==='dust') s=p.s*(1+k*2.0);
+    else if(k>0.7) s=p.s*(1-(k-0.7)/0.3);
+    if(s<=0.002) continue;
+    const mx=m4trs(p.x,p.y,p.z,p.rx||0,p.ry||0,0);
+    mx[0]*=s;mx[1]*=s;mx[2]*=s; mx[4]*=s;mx[5]*=s;mx[6]*=s; mx[8]*=s;mx[9]*=s;mx[10]*=s;
+    flat(m,mx,[p.col[0],p.col[1],p.col[2]]);
+  }
+}
+PART.draw=function(){
+  if(PART.sh.length) partDraw(PART.sh,'shard');
+  if(PART.bl.length) partDraw(PART.bl,'blood');
+  if(PART.co.length) partDraw(PART.co,'coin');
+  if(PART.du.length) partDraw(PART.du,'dust');
+  bindMesh(boxBuf);
+};
+
+window.HUB_KIT={horizon:horizon,gemMesh:gemMesh,decorateWorld:decorateWorld,drawDeco:drawDeco,drawSky:drawSky,drawWeapon:drawWeapon,weaponMesh:weaponMesh,drawBomb:drawBomb,drawHot:drawHot,bombMesh:bombMesh,KIT:KIT,GRAV:KIT.GRAV,JUMP:KIT.JUMP,WALK:KIT.WALK,RUN:KIT.RUN,addPlat:addPlat,rebuild:rebuild,supportOf:supportOf,solidAt:solidAt,
+  step:step,playerDir:playerDir,draw:draw,topAt:topAt,
+  decorateProps:decorateProps,drawProps:drawProps,drawEyes:drawEyes,PART:PART,PROP_MODES:PROP_MODES};
 })();
 
 /* ============================================================
@@ -7756,6 +8434,55 @@ function hideLobby(){
   if(HUB.el.hub) HUB.el.hub.style.display='none';
 }
 
+
+/* ---------------- v127 lobby ----------------
+   a logo you can read from across the room, the character standing on his own platform,
+   a play button that looks like a button, and mode cards with a picture, not a letter. */
+function bigAvatarSVG(sel){
+  const c=AVATAR_COLORS[sel%AVATAR_COLORS.length];
+  return '<svg viewBox="0 0 120 150" width="120" height="150">'+
+    '<ellipse cx="60" cy="146" rx="34" ry="6" fill="rgba(0,0,0,.35)"/>'+
+    '<rect x="44" y="104" width="14" height="34" rx="6" fill="'+c.pants+'"/>'+
+    '<rect x="62" y="104" width="14" height="34" rx="6" fill="'+c.pants+'"/>'+
+    '<rect x="41" y="132" width="19" height="10" rx="4" fill="#20232b"/>'+
+    '<rect x="60" y="132" width="19" height="10" rx="4" fill="#20232b"/>'+
+    '<rect x="34" y="58" width="52" height="52" rx="16" fill="'+c.shirt+'"/>'+
+    '<rect x="34" y="96" width="52" height="9" rx="4" fill="rgba(0,0,0,.18)"/>'+
+    '<rect x="24" y="62" width="13" height="34" rx="6" fill="'+c.shirt+'"/>'+
+    '<rect x="83" y="62" width="13" height="34" rx="6" fill="'+c.shirt+'"/>'+
+    '<circle cx="30" cy="99" r="7" fill="'+c.skin+'"/>'+
+    '<circle cx="90" cy="99" r="7" fill="'+c.skin+'"/>'+
+    '<circle cx="60" cy="40" r="30" fill="'+c.skin+'"/>'+
+    '<path d="M30 36a30 30 0 0 1 60 0q-30 -16 -60 0" fill="'+c.hair+'"/>'+
+    '<ellipse cx="47" cy="41" rx="9.5" ry="11" fill="#fff"/>'+
+    '<ellipse cx="73" cy="41" rx="9.5" ry="11" fill="#fff"/>'+
+    '<ellipse cx="49" cy="43" rx="4.6" ry="5.4" fill="#141210"/>'+
+    '<ellipse cx="71" cy="43" rx="4.6" ry="5.4" fill="#141210"/>'+
+    '<path d="M52 58q8 5 16 0" stroke="#a4552f" stroke-width="2.6" fill="none" stroke-linecap="round"/>'+
+    '</svg>';
+}
+function lobby127(){
+  document.body.classList.add('v127');
+  const lg=$('hubLogo');
+  if(lg) lg.innerHTML='DUM <b>GAME</b><small>DUM · العب مع صحابك</small>';
+  const co=$('hubCoins');
+  if(co){
+    co.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#ffd35c" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4v9.2"/><path d="M9.6 9.4h4a1.9 1.9 0 0 1 0 3.8h-4"/></svg><b id="hubCoinsN">'+an(HUB.coins|0)+'</b>';
+    HUB.el.coins=$('hubCoinsN');
+  }
+  const pickEl=$('hubPick');
+  if(pickEl && !$('hubStage')){
+    const d=document.createElement('div'); d.id='hubStage';
+    d.innerHTML='<div class="plinth"></div>'+bigAvatarSVG(G.sel|0)+'<div class="lvl">لفل '+an((HUB.level|0)||1)+'</div>';
+    pickEl.insertBefore(d, pickEl.firstChild);
+  }
+  const st=$('hubStart');
+  if(st) st.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" style="vertical-align:-5px;margin-left:4px"><path d="M8 4.5l12 7.5-12 7.5z"/></svg> يلا نلعب';
+  const bd=$('hoBadge');
+  if(bd) bd.innerHTML='<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="#ffd35c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M7.5 3.5h9v4.2a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 4.6H5v1.8a3.3 3.3 0 0 0 3.2 3.3M16.5 4.6H19v1.8a3.3 3.3 0 0 1-3.2 3.3"/><path d="M12 12.2v4.4M9 20.5h6"/></svg>';
+  const pi=$('hubPickIcon'); if(pi && !pi.querySelector('svg')) pi.innerHTML=icon('eye');
+}
+
 /* ---------------- boot ---------------- */
 function boot(){
   const e=HUB.el;
@@ -7828,6 +8555,7 @@ function boot(){
   }
 
   paintXp(); paintShop(); paintPass();
+  try{ if(window.__V>=127) lobby127(); }catch(e){}
   showLobby();
   if(e.cd) e.cd.classList.remove('on');
 }
@@ -7866,7 +8594,14 @@ showSelect=function(){
 
 HUB.in=input; HUB.G=G; HUB.player=player; HUB.kids=kids;
 HUB._base={update:_update,render:_render,startGame:_startGame,endGame:_endGame,showSelect:_showSelect,jump:_jump};
-HUB.an=an; HUB.toast=toast; window.__hubPick=pick;
+HUB.an=an; HUB.toast=toast;
+/* the screen edge flashes red, and the fx clock fades it back out */
+HUB.hurt=function(v){ const P=window.HUB_KIT&&window.HUB_KIT.PART; if(P) P.hurt=Math.max(P.hurt||0,v||0.5); };
+HUB.paintHurt=function(){
+  const el=document.getElementById('fxHurt'); if(!el) return;
+  const P=window.HUB_KIT&&window.HUB_KIT.PART; const h=P?(P.hurt||0):0;
+  el.style.opacity=h>0.01?String(Math.min(1,h)):'0';
+}; window.__hubPick=pick;
 
 /* ---------------- part B: the round flow ---------------- */
 const KIT=window.HUB_KIT;
@@ -7993,7 +8728,7 @@ function makeChar(src,h){
 }
 function prepArena(m){
   HUB.round.kind='arena';
-  const A={kind:m.id, plats:[], mesh:null, A:m.arena||16, sky:m.sky||[0.09,0.13,0.19], fog:0.14,
+  const A={kind:m.id, id:m.id, modeId:m.id, plats:[], mesh:null, A:m.arena||16, sky:m.sky||[0.09,0.13,0.19], fog:0.14,
            lavaY:undefined, hazard:m.hazard||'void', t:0, extra:null, mode:m};
   HUB.round.A=A;
   const players=Math.max(1,HUB.players|0);
@@ -8023,7 +8758,10 @@ function prepArena(m){
   HUB.round.n=chars.length;
   A.chars=chars;
   /* the mode fills the arena and places everybody */
+  A.propMode=!!(KIT.PROP_MODES&&KIT.PROP_MODES[m.id]);
   if(typeof m.build==='function') m.build(A,ctxOf());
+  if(A.propMode) if(KIT.decorateWorld) KIT.decorateWorld(A);
+  KIT.decorateProps(A);
   KIT.rebuild(A);
   for(const c of chars){ c.y=(c.spawnY!==undefined?c.spawnY:1.5); c.onGround=false; }
   /* the camera starts behind the player, looking at the middle */
@@ -8102,6 +8840,17 @@ function paintArenaHud(force){
 function knock(c,why){
   if(c.out) return;
   c.out=true;
+  /* he does not blink out of the world: he breaks into pieces that fly and fall */
+  try{
+    if(KIT.PART){
+      const pal=(c.ch&&c.ch.pal)?c.ch.pal:null;
+      KIT.PART.shards(c.x,c.y||0,c.z,pal,15);
+      KIT.PART.blood(c.x,c.y||0,c.z,22);
+      KIT.PART.coins(c.x,c.y||0,c.z,6);
+      KIT.PART.shake=Math.max(KIT.PART.shake,c.me?0.46:0.30);
+      if(c.me) HUB.hurt(0.75);
+    }
+  }catch(e){}
   c.rank=HUB.round.chars.filter(x=>!x.out).length+1;
   HUB.round.elim.push(c);
   const whyTxt=why||'خرج';
@@ -8109,6 +8858,9 @@ function knock(c,why){
   if(c.me){ try{ sfx('caught'); }catch(e){} }
   else { try{ sfx('miss'); }catch(e){} }
 }
+
+/* test + mode hook: kill somebody through the same door the modes use */
+HUB.kill=function(c,why){ knock(c,why); };
 
 /* ---- the arena frame ---- */
 function updateArena(dt){
@@ -8134,6 +8886,14 @@ function updateArena(dt){
     if(c.out) continue;
     if(c.y<(A.lavaY!==undefined?A.lavaY-0.05:-6.5)) knock(c, A.hazard==='lava'?'وقعت في الحمم':'وقعت في الفراغ');
   }
+  /* dust when somebody lands from a jump or a knock */
+  for(const c of R.chars){
+    if(c.out) continue;
+    if(c.onGround && c._air){ c._air=false; if(KIT.PART) KIT.PART.dust(c.x,c.y||0,c.z,7); }
+    else if(!c.onGround) c._air=true;
+  }
+  if(KIT.PART) KIT.PART.update(dt);
+  if(HUB.paintHurt) HUB.paintHurt();
   if(HUB.netTick) HUB.netTick(dt);
   paintArenaHud();
   const alive=R.chars.filter(c=>!c.out);
@@ -8593,6 +9353,76 @@ HUB.netConnect=connect; HUB.netHost=host; HUB.netLeave=leave; HUB.netPaint=paint
 })();
 })();
 
+/* ================= v128: sound made on the spot =================
+   nothing here is a file: every click, hit, death and the lobby loop are built from
+   oscillators and noise, so the game has sound the moment it opens and nothing to load. */
+(function(){
+if(window.__V<128) return;
+let AC=null, master=null, musicT=0, musicOn=false;
+function ac(){
+  if(AC) return AC;
+  try{
+    AC=new (window.AudioContext||window.webkitAudioContext)();
+    master=AC.createGain(); master.gain.value=0.35; master.connect(AC.destination);
+  }catch(e){ AC=null; }
+  return AC;
+}
+function env(g,t,a,d,p){ g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(p||0.5,t+a); g.gain.exponentialRampToValueAtTime(0.0001,t+a+d); }
+function tone(freq,dur,type,vol,slide){
+  const c=ac(); if(!c) return;
+  const t=c.currentTime, o=c.createOscillator(), g=c.createGain();
+  o.type=type||'square'; o.frequency.setValueAtTime(freq,t);
+  if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(40,slide),t+dur);
+  env(g,t,0.008,dur,vol===undefined?0.4:vol);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t+dur+0.03);
+}
+function noise(dur,vol,filt){
+  const c=ac(); if(!c) return;
+  const n=Math.floor(c.sampleRate*dur), buf=c.createBuffer(1,n,c.sampleRate), d=buf.getChannelData(0);
+  for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*(1-i/n);
+  const s=c.createBufferSource(); s.buffer=buf;
+  const f=c.createBiquadFilter(); f.type='lowpass'; f.frequency.value=filt||1800;
+  const g=c.createGain(); env(g,c.currentTime,0.005,dur,vol===undefined?0.4:vol);
+  s.connect(f); f.connect(g); g.connect(master); s.start();
+}
+const SFX={
+  tick:()=>tone(660,0.05,'square',0.18),
+  click:()=>{ tone(880,0.06,'square',0.22); tone(1320,0.05,'square',0.12); },
+  start:()=>{ tone(523,0.10,'triangle',0.3); setTimeout(()=>tone(784,0.14,'triangle',0.3),90); },
+  jump:()=>tone(420,0.12,'sine',0.25,760),
+  swing:()=>noise(0.16,0.35,2600),
+  hit:()=>{ noise(0.12,0.5,1400); tone(180,0.12,'square',0.3,90); },
+  death:()=>{ noise(0.30,0.55,900); tone(220,0.35,'sawtooth',0.30,60); setTimeout(()=>noise(0.18,0.30,600),90); },
+  coin:()=>{ tone(1046,0.07,'square',0.22); setTimeout(()=>tone(1568,0.09,'square',0.20),60); },
+  win:()=>{ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,0.16,'triangle',0.28),i*110)); },
+  lose:()=>{ [392,330,262].forEach((f,i)=>setTimeout(()=>tone(f,0.20,'sawtooth',0.22),i*130)); }
+};
+window.AUDIO={
+  play:function(n){ try{ if(SFX[n]) SFX[n](); }catch(e){} },
+  unlock:function(){ const c=ac(); if(c&&c.state==='suspended') c.resume(); },
+  /* a slow four-bar loop under the lobby: bass, a pad and a soft tick */
+  music:function(on){
+    const c=ac(); if(!c) return;
+    musicOn=!!on;
+    if(!on) return;
+    if(musicT) return;
+    const bass=[110,146.8,164.8,123.5], pad=[220,293.7,329.6,246.9];
+    let step=0;
+    musicT=setInterval(()=>{
+      if(!musicOn){ clearInterval(musicT); musicT=0; return; }
+      const i=step%4;
+      tone(bass[i],0.42,'triangle',0.16);
+      tone(pad[i],0.9,'sine',0.07);
+      if(step%2===0) noise(0.05,0.10,900);
+      step++;
+    },460);
+  }
+};
+/* the engine's own sfx() calls get our sounds when it has none of its own */
+const _sfx=window.sfx;
+window.sfx=function(n){ try{ AUDIO.play(n); }catch(e){} try{ if(_sfx) _sfx(n); }catch(e){} };
+})();
+
 
 /* ---- blockparty.js ---- */
 /* mode: Block Party — a colour is called, be standing on it when the music stops. */
@@ -8802,8 +9632,8 @@ M.add({
       K.step(A,c,dt,dx,dz,K.KIT.RUN,false);
     }
     A.extra=function(){
-      for(var k=0;k<A.bombs.length;k++){ var b2=A.bombs[k]; bindMesh(boxBuf); flat(boxBuf,m4s(b2.x,b2.y,b2.z,0.9,0.9,0.9),[0.15,0.15,0.17]); }
-      for(var k2=0;k2<A.booms.length;k2++){ var o=A.booms[k2], s=1.6*(1-o.t/0.45)+0.6; bindMesh(boxBuf); flat(boxBuf,m4s(o.x,1.3,o.z,s,s*0.5,s),[1.0,0.55,0.15]); }
+      for(var k=0;k<A.bombs.length;k++){ var b2=A.bombs[k]; if(K.drawBomb) K.drawBomb(b2,ctx.t||0,2.0); }
+      for(var k2=0;k2<A.booms.length;k2++){ var o=A.booms[k2], s=Math.min(1.9,1.2*(1-o.t/0.45)+0.5); bindMesh(boxBuf); flat(boxBuf,m4s(o.x,1.3,o.z,s,s*0.45,s),[1.2,0.62,0.24]); }
     };
     ctx.hud('قنابل · ' + ctx.aliveN() + ' عايشين');
   }
@@ -10059,7 +10889,7 @@ M.add({
         for(var h=0;h<hot.length;h++){
           var q=A.plats[hot[h]];
           var f=Math.min(1,(q.t-0.30)/0.55);
-          wb.box(q.x,q.top+0.03,q.z,q.w*(1-0.12*f),0.06,q.d*(1-0.12*f),[0.95,0.35+0.5*(1-f),0.22]);
+          wb.box(q.x,q.top+0.04,q.z,q.w*(0.30+0.10*f),0.05,q.d*(0.30+0.10*f),[1.9,0.30+0.55*(1-f),0.18]);
         }
         A.warnMesh=hot.length?wb.build():null;
       }

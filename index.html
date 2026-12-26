@@ -427,7 +427,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
   .mapPill{font-size:11px;padding:6px 11px}
 
 
-/* ===== v119 hub ===== */
+/* ===== v120 hub ===== */
 /* ============================================================
    v100 — the hub: lobby, mode rotation, results, in-round hud
    every rule here is additive; nothing above it is touched
@@ -620,20 +620,21 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
 #hnCard .hnP b{font-size:8.5px;color:var(--orange2)}
 
 /* ---- xp bar ---- */
-#hubXp{display:flex;align-items:center;gap:6px;padding:2px 12px 0;height:16px}
+#hubXp{display:flex;align-items:center;gap:8px;padding:2px 12px 0;height:16px;cursor:pointer}
 #hubXpBar{flex:1;height:6px;border-radius:6px;background:#ffffff1c;overflow:hidden;border:1px solid #ffffff26}
 #hubXpFill{display:block;height:100%;width:0%;background:linear-gradient(90deg,#f2913d,#ffd08a);transition:width .3s}
-#hubXpTx{font-size:9.5px;font-weight:900;color:#fff;opacity:.85;white-space:nowrap}
+#hubXpTx{font-size:9.5px;font-weight:900;color:#fff;opacity:.9;white-space:nowrap;flex:0 0 auto}
+#hubPassBtn{font-size:9.5px;font-weight:900;color:#ffcf8a;white-space:nowrap;flex:0 0 auto;margin-inline-start:6px}
 
 /* ---- shop ---- */
-#hubShopOv{position:absolute;inset:0;background:#0b0d12cc;display:none;align-items:center;justify-content:center;z-index:60}
+#hubShopOv{position:absolute;inset:0;background:#0b0d12;display:none;align-items:center;justify-content:center;z-index:60}
 #hubShopOv.on{display:flex}
-#hubShopCard{width:min(94%,600px);max-height:93%;background:linear-gradient(#fffaf0,var(--cream3));border:3px solid var(--edge);
+#hubShopCard{width:min(94%,560px);max-height:96%;padding:9px;background:linear-gradient(#fffaf0,var(--cream3));border:3px solid var(--edge);
   border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 18px 40px #0009}
 .hsHead{display:flex;align-items:center;gap:10px;color:var(--ink)}
 .hsHead b{font-size:15px}
 .hsHead #hsCoins{margin-inline-start:auto;font-weight:900;color:#8a5a12}
-.hsGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;overflow-y:auto;padding-bottom:2px}
+.hsGrid{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:min-content;gap:6px;overflow:hidden;padding-bottom:2px}
 .hsGrid::-webkit-scrollbar{width:8px}
 .hsGrid::-webkit-scrollbar-thumb{background:#c8a06a;border-radius:4px}
 .hsGrid::-webkit-scrollbar-track{background:#00000010;border-radius:4px}
@@ -646,11 +647,11 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
 .hsItem.equipped{outline:3px solid #f2913d}
 .hsItem.equipped button{background:linear-gradient(#ffd9b0,#ffbe80)}
 .hsItem.locked{opacity:.72}
-.hsItem .av2{width:100%;height:52px}
+.hsItem .av2{width:100%;height:38px}
 .hsItem .av2 svg{display:block;width:100%;height:100%}
 .hsNote{font-size:10.5px;color:#5a5040;text-align:center}
 
-#hubPassOv{position:absolute;inset:0;background:#0b0d12cc;display:none;align-items:center;justify-content:center;z-index:60}
+#hubPassOv{position:absolute;inset:0;background:#0b0d12;display:none;align-items:center;justify-content:center;z-index:60}
 #hubPassOv.on{display:flex}
 #hubPassCard{width:min(94%,620px);max-height:93%;background:linear-gradient(#fffaf0,var(--cream3));border:3px solid var(--edge);
   border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 18px 40px #0009}
@@ -663,7 +664,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
 .hpItem.locked{opacity:.55}
 .hpItem.ready{outline:2px solid #f2913d}
 .hpItem.done{background:linear-gradient(#d9f0d2,#b9e0ac)}
-#hubPassBtn{padding:0 6px;font-size:9px;min-height:16px;line-height:1}
+
 
 /* everything in the lobby has to fit 360px of height: no scrolling, no clipped button */
 #hubXp{padding-top:0}
@@ -725,7 +726,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
       <button class="hbtn" id="hubNetBtn">أونلاين</button>
       <button class="hbtn" id="hubGearBtn">☰</button>
     </div>
-    <div id="hubXp"><div id="hubXpBar"><i id="hubXpFill"></i></div><span id="hubXpTx">لفل ١ · ٠/٢٠٠</span><button class="hbtn" id="hubPassBtn">باتل باس</button></div>
+    <div id="hubXp"><div id="hubXpBar"><i id="hubXpFill"></i></div><span id="hubXpTx">لفل ١ · ٠/٢٠٠</span><span id="hubPassBtn">باتل باس ›</span></div>
     <div id="hubBody">
       <div id="hubLeft">
         <div id="hubPick">
@@ -7182,7 +7183,7 @@ function micHookPeer(pc){
 
 
 
-/* ================= v119 hub ================= */
+/* ================= v120 hub ================= */
 /* ============================================================
    v100 — the arena kit
    everything the arena modes share: platforms, physics, camera, drawing.
@@ -7467,22 +7468,19 @@ const SHOP_ITEMS=[
   {id:'harami', sel:3, name:'الحرامي',  price:350},
   {id:'hodd',   sel:4, name:'أبو هود',  price:500},
   {id:'adma',   sel:5, name:'عضم',      price:650},
-  {id:'mohareb',sel:6, name:'المحارب',  price:800},
-  {id:'gomgoma',sel:7, name:'الجمجمة',  price:1000},
-  {id:'shawish',sel:8, name:'الشاويش',  price:1400}
 ];
 const XP_PER=200;
 const PASS_TIERS=[
   {lv:1,  kind:'coins', amt:100, label:'100 كوين'},
   {lv:2,  kind:'coins', amt:150, label:'150 كوين'},
-  {lv:3,  kind:'char',  id:'saher', label:'شخصية الساحر'},
+  {lv:3,  kind:'char',  id:'mohareb', label:'شخصية المحارب'},
   {lv:4,  kind:'coins', amt:200, label:'200 كوين'},
   {lv:5,  kind:'coins', amt:250, label:'250 كوين'},
-  {lv:6,  kind:'char',  id:'harami', label:'شخصية الحرامي'},
+  {lv:6,  kind:'char',  id:'gomgoma', label:'شخصية الجمجمة'},
   {lv:7,  kind:'coins', amt:300, label:'300 كوين'},
   {lv:8,  kind:'coins', amt:400, label:'400 كوين'},
   {lv:9,  kind:'coins', amt:500, label:'500 كوين'},
-  {lv:10, kind:'char',  id:'mohareb', label:'شخصية المحارب'}
+  {lv:10, kind:'char',  id:'shawish', label:'شخصية الشاويش'}
 ];
 
 /* ---------------- saved coins ---------------- */
@@ -7751,6 +7749,7 @@ function boot(){
   if(cb) cb.addEventListener('click',(ev)=>{ ev.stopImmediatePropagation(); openShop(); },true);
   const sc=$('hsClose'); if(sc) sc.addEventListener('click',closeShop);
   const pb=$('hubPassBtn'); if(pb) pb.addEventListener('click',(ev)=>{ ev.stopImmediatePropagation(); openPass(); });
+  const xr=$('hubXp'); if(xr) xr.addEventListener('click',(ev)=>{ ev.stopImmediatePropagation(); openPass(); });
   const pc=$('hpClose'); if(pc) pc.addEventListener('click',closePass);
   const po=$('hubPassOv'); if(po) po.addEventListener('click',(ev)=>{ if(ev.target===po) closePass(); });
   const so=$('hubShopOv'); if(so) so.addEventListener('click',(ev)=>{ if(ev.target===so) closeShop(); });
@@ -8471,6 +8470,7 @@ M.add({
   desc:'اللون بيتنادى — اقف على البلاطة اللي بلونه قبل ما الوقت يخلص.',
   build:function(A,ctx){
     A.hazard='void';
+    if(K.horizon) K.horizon(ctx,13);
     A.call=-1; A.phase='wait'; A.timer=3.0; A.pick=0;
     var i,j;
     for(i=0;i<N;i++) for(j=0;j<N;j++){
@@ -8605,10 +8605,11 @@ M.add({
   desc:'قنابل بتنزل وتفجّر الأرضية. اتجنّب النار والخروم.',
   build:function(A,ctx){
     A.hazard='void';
+    if(K.horizon) K.horizon(ctx,12);
     A.tiles=[];
     var half=(N-1)/2;
     for(var gx=0;gx<N;gx++)for(var gz=0;gz<N;gz++){
-      var p=ctx.addPlat((gx-half)*T,(gz-half)*T,T+0.05,T+0.05,1.00,0.20,C((gx+gz)%2?'#b9b19c':'#a9a18c'));
+      var p=ctx.addPlat((gx-half)*T,(gz-half)*T,T+0.05,T+0.05,1.00,0.20,C((gx+gz)%2?'#7f8797':'#6d7584'));
       p.gx=gx; p.gz=gz;
       A.tiles.push(p);
     }
@@ -9173,8 +9174,9 @@ M.add({
   limit:100, hazard:'lava', arena:17, sky:[0.20,0.08,0.07], fog:0.20,
   desc:'الحمم بتعلى شوية بشوية. اقفز من جزيرة لجزيرة وكن آخر واحد فوق.',
   build:function(A,ctx){
+    if(K.horizon) K.horizon(ctx,15,C('#4a3f3c'));
     A.lavaY=-1.05; A.lavaMax=1.40; A.riseDelay=4; A.riseRate=0.030; A.hazard='lava';
-    var rock=C('#7d7468'), rock2=C('#8c8375'), cap=C('#b7ab95'), cap2=C('#a89d88');
+    var rock=C('#6a6270'), rock2=C('#7a7280'), cap=C('#9aa3b2'), cap2=C('#8a93a2');
     var isl=[];
     function add(x,z,w,top,c1){ var p=ctx.addPlat(x,z,w,w,top,top-2.4,c1); isl.push(p); return p; }
     add(0,0,5.6,0.30,rock);
@@ -9253,6 +9255,7 @@ M.add({
   desc:'البلاطات الآمنة بتنوّر ٣ ثواني. افتكرها وامشي عليها بس.',
   build:function(A,ctx){
     A.hazard='void';
+    if(K.horizon) K.horizon(ctx,11);
     A.tiles=[];
     var half=(N-1)/2, i, gx, gz;
     /* a fixed-but-shuffled pattern: two thirds of the floor is safe */
@@ -9262,7 +9265,7 @@ M.add({
     var k=0;
     for(gx=0;gx<N;gx++)for(gz=0;gz<N;gz++){
       var good=safe[k++];
-      var p=ctx.addPlat((gx-half)*T,(gz-half)*T,T+0.05,T+0.05,1.00,0.20,C(good?'#8fd48a':'#b6ad96'));
+      var p=ctx.addPlat((gx-half)*T,(gz-half)*T,T+0.05,T+0.05,1.00,0.20,C(good?'#8fd48a':'#6d7584'));
       p.good=!!good; p.warn=0;
       A.tiles.push(p);
     }
@@ -9283,7 +9286,7 @@ M.add({
       A.show-=dt;
       if(A.show<=0){
         /* the light goes out: every tile looks the same again */
-        for(i=0;i<A.tiles.length;i++){ if(A.tiles[i].good) A.tiles[i].col=C('#b6ad96'); }
+        for(i=0;i<A.tiles.length;i++){ if(A.tiles[i].good) A.tiles[i].col=C('#6d7584'); }
         ctx.rebuild();
         ctx.feed('الضو طفي — افتكر');
       }
@@ -9501,7 +9504,8 @@ M.add({
   desc:'علب بتطلع من الأرض — اضرب أكتر عدد قبل الوقت ما يخلص.',
   build:function(A,ctx){
     A.hazard='void';
-    ctx.addPlat(0,0,26,26,0.60,0.0,C('#8d8676'));
+    ctx.addPlat(0,0,26,26,0.60,0.0,C('#565d6a'));
+    if(K.horizon) K.horizon(ctx,13);
     ctx.addPlat(0,0,28,28,0.52,-0.9,C('#6c665a'));
     A.cans=[]; A.spawnT=0.6; A.hits={};
     var n=ctx.chars.length;
@@ -9572,7 +9576,8 @@ M.add({
   desc:'٣ ضربات وتخرج. ارمي اللي قدامك بكرة التلج.',
   build:function(A,ctx){
     A.hazard='void';
-    ctx.addPlat(0,0,30,30,0.70,0.0,C('#e8eef6'));
+    ctx.addPlat(0,0,30,30,0.70,0.0,C('#dfe7f0'));
+    if(K.horizon) K.horizon(ctx,14);
     ctx.addPlat(0,0,32,32,0.62,-0.9,C('#cfd8e4'));
     /* a few walls to duck behind */
     var walls=[[-6,-4,4.5,1.6],[6,4,4.5,1.6],[0,-9,1.6,4.5],[0,9,1.6,4.5]];
@@ -9659,11 +9664,12 @@ M.add({
   desc:'الأرضية بتتكسر تحت رجلك. اجري وكن آخر واحد واقف.',
   build:function(A,ctx){
     A.hazard='void';
+    if(K.horizon) K.horizon(ctx,11);
     A.tiles=[];
     var half=(N-1)/2;
     for(var gx=0;gx<N;gx++)for(var gz=0;gz<N;gz++){
       var x=(gx-half)*T, z=(gz-half)*T;
-      var p=ctx.addPlat(x,z,T+0.05,T+0.05,1.00,0.20,C((gx+gz)%2?'#c9c0a8':'#b6ad96'));
+      var p=ctx.addPlat(x,z,T+0.05,T+0.05,1.00,0.20,C((gx+gz)%2?'#7f8797':'#6d7584'));
       p.gx=gx; p.gz=gz; p.warn=0;
       A.tiles.push(p);
     }
@@ -9886,12 +9892,13 @@ M.add({
   desc:'كل بلاطة تدوسها بتختفي بعد لحظة. اجري ولا تقف مكانك.',
   build:function(A,ctx){
     A.hazard='void';
-    var a=C('#c9c3b4'), b=C('#8f8a80');
+    if(K.horizon) K.horizon(ctx,13);
+    var a=C('#7d8494'), b=C('#6a7280');
     for(var i=0;i<N;i++){
       for(var j=0;j<N;j++){
         var rim=(i===0||j===0||i===N-1||j===N-1);
         var x=(i-(N-1)/2)*CELL, z=(j-(N-1)/2)*CELL;
-        var p=ctx.addPlat(x,z,SIZE,SIZE,TOP,TOP-(rim?1.4:0.85),rim?C('#5c5f66'):(((i+j)%2)?a:b));
+        var p=ctx.addPlat(x,z,SIZE,SIZE,TOP,TOP-(rim?1.4:0.85),rim?C('#3f7fb5'):(((i+j)%2)?a:b));
         p.fixed=rim;   /* the outer ring never falls: the map has a wall, not an abyss */
       }
     }

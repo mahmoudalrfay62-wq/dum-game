@@ -427,7 +427,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
   .mapPill{font-size:11px;padding:6px 11px}
 
 
-/* ===== v122 hub ===== */
+/* ===== v123 hub ===== */
 /* ============================================================
    v100 — the hub: lobby, mode rotation, results, in-round hud
    every rule here is additive; nothing above it is touched
@@ -683,6 +683,15 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
 #hubShopCard .hbtn,#hubPassCard .hbtn{color:#4a3620;background:linear-gradient(#fffaf0,#f6e6c8);border:1.5px solid #d9bd8c;box-shadow:0 1px 0 #d9bd8c;padding:5px 12px;font-size:11px;border-radius:9px}
 #hubShopCard .hbtn:active,#hubPassCard .hbtn:active{transform:translateY(1px);box-shadow:none}
 
+/* the open rooms on the server, under the online form */
+#hnRooms{display:flex;flex-direction:column;gap:3px;max-height:96px;overflow:auto;margin-top:6px}
+.hnRrow{display:flex;align-items:center;gap:6px;background:#fff8e8;border:1.5px solid #e6cf9f;border-radius:9px;padding:5px 8px}
+.hnRc{font-size:14px;font-weight:900;color:#c9781f;letter-spacing:2px;direction:ltr}
+.hnRp{flex:1 1 auto;font-size:10px;font-weight:900;color:#5a4326;text-align:left}
+.hnRj{font-family:inherit;font-size:10px;font-weight:900;color:#3a2a12;background:linear-gradient(#ffe0a8,#f2b95e);border:1px solid #d09a45;border-radius:8px;padding:4px 10px}
+.hnRj.off{color:#8a7455;background:#f0e2c6;border-color:#d9bd8c}
+.hnRmt{font-size:10px;font-weight:800;color:#7a6444;text-align:center;padding:6px 0}
+
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23f2913d%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-size=%2719%27 font-family=%27Arial,sans-serif%27 font-weight=%27bold%27 text-anchor=%27middle%27 fill=%27%23fff%27%3ED%3C/text%3E%3C/svg%3E">
 </head>
@@ -790,6 +799,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
     <div id="hnCard">
       <div class="hnHead"><b>أونلاين</b><button class="hbtn" id="hnClose">×</button></div>
       <div id="hnBody"></div>
+      <div id="hnRooms"></div>
       <div class="hnNote">الغرفة بتشيل ٢٠ لاعب. لو النت قطع، اللعبة بتكمل لعب فردي بالبوتس.</div>
     </div>
   </div>
@@ -6369,10 +6379,10 @@ function netCopyBox(id){
    ones, drop it when the host leaves. PeerJS still carries the game itself; this only says who
    has a room open. If the registry is down the list says so quietly and the manual code flow
    carries on untouched. */
-const REG={base:'https://ghomayda-rooms.mahmoudalrfay62.workers.dev',
+const REG={base:'https://dum-rooms.mahmoudalrfay62.workers.dev',
            api:null, code:null, name:'لاعب', players:1, pollT:0, beatT:0, busy:false, last:null};
-REG.api={list:REG.base+'/api/rooms', register:REG.base+'/api/rooms', beat:REG.base+'/api/rooms',
-         drop:REG.base+'/api/rooms/leave'};
+REG.api={list:REG.base+'/api/rooms', register:REG.base+'/api/register', beat:REG.base+'/api/beat',
+         drop:REG.base+'/api/leave'};
 function regEl(){ return document.getElementById('roomsList'); }
 function regSay(t){
   const box=regEl(); if(!box) return;
@@ -6759,7 +6769,7 @@ document.addEventListener('click',function(e){
    the room registry already knows who has a room open; this adds the player side of it. a short
    public code is the whole friend link, presence is one heartbeat every 15 s, and the list says
    who is online and which room they are sitting in so joining is a single tap. */
-const FR={base:'https://ghomayda-rooms.mahmoudalrfay62.workers.dev',
+const FR={base:'https://dum-rooms.mahmoudalrfay62.workers.dev',
           list:[], pollT:0, beatT:0, inv:[]};
 (function(){ try{ FR.list=JSON.parse(localStorage.getItem('gh_friends')||'[]')||[]; }catch(e){} })();
 function frSave(){ try{ localStorage.setItem('gh_friends',JSON.stringify(FR.list.slice(0,50))); }catch(e){} }
@@ -7191,7 +7201,7 @@ function micHookPeer(pc){
 
 
 
-/* ================= v122 hub ================= */
+/* ================= v123 hub ================= */
 /* ============================================================
    v100 — the arena kit
    everything the arena modes share: platforms, physics, camera, drawing.
@@ -7747,6 +7757,11 @@ function boot(){
   if(e.start) e.start.addEventListener('click',()=>{
     const m=MODES.byId[HUB.mode];
     if(!m||!m.play){ toast('المود ده لسه مش جاهز'); return; }
+    /* in an online room the host starts the round for everybody */
+    if(HUB.net && HUB.net.on){
+      if(!HUB.net.host){ toast('مستني الهوست يبدأ'); return; }
+      if(HUB.netStart && HUB.netStart()) return;
+    }
     HUB.startRound(HUB.mode);
   });
   const minus=$('hubMinus'), plus=$('hubPlus');
@@ -7761,12 +7776,9 @@ function boot(){
   const pc=$('hpClose'); if(pc) pc.addEventListener('click',closePass);
   const po=$('hubPassOv'); if(po) po.addEventListener('click',(ev)=>{ if(ev.target===po) closePass(); });
   const so=$('hubShopOv'); if(so) so.addEventListener('click',(ev)=>{ if(ev.target===so) closeShop(); });
+  /* online is the websocket panel (net.js). the old peerjs screen is never opened. */
   const nb=$('hubNetBtn');
-  if(nb) nb.addEventListener('click',()=>{
-    const b=$('netBtn'); if(b) b.click();
-    const net=$('net'); if(net) net.classList.add('on');
-    hideLobby();
-  });
+  if(nb) nb.addEventListener('click',(ev)=>{ ev.stopImmediatePropagation(); },true);
   const gb=$('hubGearBtn');
   if(gb) gb.addEventListener('click',()=>{ const g=$('gear'); if(g) g.click(); });
   if(e.selBack) e.selBack.addEventListener('click',()=>showLobby());
@@ -8242,8 +8254,8 @@ var NET2={
 };
 HUB.net=NET2;
 
-function base(){ return String(SRV.url||'').replace(/^ws/,'https').replace(/\/ws$/,''); }
-function wsBase(){ return String(SRV.url||'').replace(/^http/,'ws'); }
+function base(){ return String(SRV.url||'').replace(/^wss:/,'https:').replace(/^ws:/,'http:').replace(/\/ws$/,''); }
+function wsBase(){ return String(SRV.url||'').replace(/^https:/,'wss:').replace(/^http:/,'ws:'); }
 function el(id){ return document.getElementById(id); }
 
 /* ---------- the panel ---------- */
@@ -8274,8 +8286,9 @@ function paint(){
       '<button class="hbtn wide" id="hnLeave">اقفل الغرفة وارجع للعب الفردي</button>';
     var lb=el('hnLeave'); if(lb) lb.addEventListener('click',function(){ leave(true); });
   }
+  var rb=el('hnRooms'); if(rb) rb.style.display=NET2.on?'none':'';
   var b=el('hubStart');
-  if(b && !b.dataset.lock){
+  if(b){
     if(NET2.on){
       if(NET2.host){ b.disabled=false; b.textContent='يلا نلعب · للكل'; }
       else { b.disabled=true; b.textContent='مستني الهوست يبدأ'; }
@@ -8284,11 +8297,32 @@ function paint(){
 }
 function setStatus(t){ NET2.status=t; var s=el('hnStat'); if(s) s.textContent=t; }
 function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+var roomsIv=null;
+function renderRooms(list){
+  var box=el('hnRooms'); if(!box) return;
+  var h='', n=0;
+  for(var i=0;i<(list||[]).length;i++){
+    var g=list[i], c=String(g.code||''); if(!c) continue;
+    n++;
+    var np=parseInt(g.players,10)||1;
+    h+='<div class="hnRrow"><span class="hnRc">'+esc(c)+'</span><span class="hnRp">'+np+' لاعب</span>'+
+       (c===NET2.code?'<span class="hnRj off">غرفتك</span>':'<button class="hnRj" data-code="'+esc(c)+'">ادخل</button>')+'</div>';
+  }
+  box.innerHTML=h||'<div class="hnRmt">مفيش غرف مفتوحة دلوقتي · اعمل غرفة</div>';
+  var bs=box.querySelectorAll('.hnRj[data-code]');
+  for(var k=0;k<bs.length;k++) bs[k].addEventListener('click',function(){ join(this.getAttribute('data-code')); });
+}
+function pollRooms(){
+  if(NET2.on) return;
+  fetch(base()+'/api/rooms').then(function(r){ return r.json(); }).then(function(j){ renderRooms(j&&j.rooms); })
+    .catch(function(e){ console.error('[rooms] failed', base(), e); });
+}
 function openPanel(){
   var ov=el('hubNetOv'); if(ov) ov.classList.add('on');
-  paint();
+  paint(); pollRooms();
+  if(!roomsIv) roomsIv=setInterval(pollRooms,4000);
 }
-function closePanel(){ var ov=el('hubNetOv'); if(ov) ov.classList.remove('on'); }
+function closePanel(){ var ov=el('hubNetOv'); if(ov) ov.classList.remove('on'); if(roomsIv){ clearInterval(roomsIv); roomsIv=null; } }
 
 /* ---------- connect ---------- */
 function connect(code,role){
@@ -8327,9 +8361,9 @@ function host(){
   var nm=((el('hnName')||{}).value||'لاعب').slice(0,16);
   setStatus('بنجيب كود...');
   fetch(base()+'/api/newroom').then(function(r){ return r.json(); }).then(function(j){
-    if(!j||!j.code){ setStatus('السيرفر مش راجع كود'); return; }
+    if(!j||!j.code){ setStatus('السيرفر مش راجع كود'); console.error('[host] no code', j); return; }
     connect(String(j.code),'host');
-  }).catch(function(){ setStatus('السيرفر مش متاح — هتكمل لعب فردي'); });
+  }).catch(function(e){ console.error('[host] failed', base(), e); setStatus('السيرفر مش متاح — هتكمل لعب فردي'); });
 }
 function join(code){ connect(code,'join'); }
 function leave(showMsg){
@@ -8338,6 +8372,7 @@ function leave(showMsg){
   clearInterval(NET2.pingIv);
   paint();
   if(showMsg){ closePanel(); HUB.toast('رجعنا للعب الفردي'); }
+  else { try{ pollRooms(); }catch(e){} }
 }
 
 /* ---------- frames from the server ---------- */
@@ -8362,6 +8397,7 @@ function onMsg(m){
   }else if(m.t==='mode'){
     /* 'hide' just means a round is running; the real mode comes in the marked chat frame */
   }else if(m.t==='start'){
+    closePanel();
     if(!NET2.host){
       var id=HUB.mode;
       HUB.toast('الروند بدأ');
@@ -8399,6 +8435,7 @@ function setRoster(list){
 /* ---------- what the round needs ---------- */
 HUB.netStart=function(){
   if(!NET2.on||!NET2.host) return false;
+  closePanel();
   /* the server only knows lobby/hide/seek/over, so the game mode rides in a chat frame
      with a marker the client hides from the feed */
   try{ NET2.ws.send(JSON.stringify({t:'mode',mode:'hide'})); }catch(e){}

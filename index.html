@@ -427,7 +427,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
   .mapPill{font-size:11px;padding:6px 11px}
 
 
-/* ===== v116 hub ===== */
+/* ===== v117 hub ===== */
 /* ============================================================
    v100 — the hub: lobby, mode rotation, results, in-round hud
    every rule here is additive; nothing above it is touched
@@ -619,6 +619,33 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
 #hnCard .hbtn:active{transform:translateY(1px);box-shadow:0 0 0 var(--edge)}
 #hnCard .hnP b{font-size:8.5px;color:var(--orange2)}
 
+/* ---- xp bar ---- */
+#hubXp{display:flex;align-items:center;gap:8px;padding:6px 12px 0}
+#hubXpBar{flex:1;height:10px;border-radius:6px;background:#ffffff1c;overflow:hidden;border:1px solid #ffffff26}
+#hubXpFill{display:block;height:100%;width:0%;background:linear-gradient(90deg,#f2913d,#ffd08a);transition:width .3s}
+#hubXpTx{font-size:10.5px;font-weight:900;color:#fff;opacity:.85;white-space:nowrap}
+
+/* ---- shop ---- */
+#hubShopOv{position:absolute;inset:0;background:#0b0d12cc;display:none;align-items:center;justify-content:center;z-index:60}
+#hubShopOv.on{display:flex}
+#hubShopCard{width:min(94%,600px);max-height:93%;background:linear-gradient(#fffaf0,var(--cream3));border:3px solid var(--edge);
+  border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 18px 40px #0009}
+.hsHead{display:flex;align-items:center;gap:10px;color:var(--ink)}
+.hsHead b{font-size:15px}
+.hsHead #hsCoins{margin-inline-start:auto;font-weight:900;color:#8a5a12}
+.hsGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;overflow:auto}
+.hsItem{background:#fff;border:2px solid var(--edge);border-radius:10px;padding:4px;display:flex;flex-direction:column;gap:2px;align-items:center}
+.hsItem .nm{font-size:10.5px;font-weight:900;color:var(--ink)}
+.hsItem .pr{font-size:9.5px;font-weight:900;color:#8a5a12}
+.hsItem button{width:100%;font-family:inherit;font-size:10px;font-weight:900;border-radius:8px;padding:4px;border:2px solid var(--edge);
+  background:linear-gradient(#fffaf0,var(--cream3));color:var(--ink);cursor:pointer}
+.hsItem.owned button{background:linear-gradient(#d9f0d2,#b9e0ac)}
+.hsItem.equipped{outline:3px solid #f2913d}
+.hsItem.equipped button{background:linear-gradient(#ffd9b0,#ffbe80)}
+.hsItem.locked{opacity:.72}
+.hsItem .dot{width:20px;height:20px;border-radius:50%;border:2px solid #0002}
+.hsNote{font-size:10.5px;color:#5a5040;text-align:center}
+
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23f2913d%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-size=%2719%27 font-family=%27Arial,sans-serif%27 font-weight=%27bold%27 text-anchor=%27middle%27 fill=%27%23fff%27%3ED%3C/text%3E%3C/svg%3E">
 </head>
@@ -670,6 +697,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
       <button class="hbtn" id="hubNetBtn">أونلاين</button>
       <button class="hbtn" id="hubGearBtn">☰</button>
     </div>
+    <div id="hubXp"><div id="hubXpBar"><i id="hubXpFill"></i></div><span id="hubXpTx">لفل ١ · ٠/٢٠٠</span></div>
     <div id="hubBody">
       <div id="hubLeft">
         <div id="hubPick">
@@ -731,6 +759,14 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
   <div id="hubToast"></div>
   <button id="selBack" class="btn" style="display:none">رجوع</button>
 
+
+  <div id="hubShopOv">
+    <div id="hubShopCard">
+      <div class="hsHead"><b>المتجر</b><span id="hsCoins">٠</span><button class="hbtn" id="hsClose">اقفل</button></div>
+      <div class="hsGrid" id="hsGrid"></div>
+      <div class="hsNote">الكوينز بتتجمع من كل روند. اللي بتشتريه بيفضل محفوظ على الجهاز.</div>
+    </div>
+  </div>
 
   <!-- ================= in-round hud ================= -->
   <div id="hitfx"></div>
@@ -7110,7 +7146,7 @@ function micHookPeer(pc){
 
 
 
-/* ================= v116 hub ================= */
+/* ================= v117 hub ================= */
 /* ============================================================
    v100 — the arena kit
    everything the arena modes share: platforms, physics, camera, drawing.
@@ -7387,6 +7423,20 @@ const HUB={
 window.HUB=HUB;
 window.HUB_MODES=MODES;
 
+/* ---------------- shop + xp ---------------- */
+const SHOP_ITEMS=[
+  {id:'fares',  sel:0, name:'الفارس',   price:0},
+  {id:'barbar', sel:1, name:'البربري',  price:0},
+  {id:'saher',  sel:2, name:'الساحر',   price:250},
+  {id:'harami', sel:3, name:'الحرامي',  price:350},
+  {id:'hodd',   sel:4, name:'أبو هود',  price:500},
+  {id:'adma',   sel:5, name:'عضم',      price:650},
+  {id:'mohareb',sel:6, name:'المحارب',  price:800},
+  {id:'gomgoma',sel:7, name:'الجمجمة',  price:1000},
+  {id:'shawish',sel:8, name:'الشاويش',  price:1400}
+];
+const XP_PER=200;
+
 /* ---------------- saved coins ---------------- */
 function loadWallet(){
   try{
@@ -7398,10 +7448,20 @@ function loadWallet(){
     if(s&&typeof s==='object'){ HUB.stats=Object.assign(HUB.stats,s); }
   }catch(e){}
   if(!HUB.stats.modes||typeof HUB.stats.modes!=='object') HUB.stats.modes={};
+  try{
+    const own=JSON.parse(localStorage.getItem('gh_owned')||'[]');
+    HUB.owned=Array.isArray(own)?own.slice():[];
+  }catch(e){ HUB.owned=[]; }
+  for(const it of SHOP_ITEMS){ if(it.price===0 && HUB.owned.indexOf(it.id)<0) HUB.owned.push(it.id); }
+  try{ const sv=parseInt(localStorage.getItem('gh_sel')||'0',10); if(isFinite(sv)) G.sel=sv; }catch(e){}
+  try{ const xp=parseInt(localStorage.getItem('gh_xp')||'0',10); HUB.xp=isFinite(xp)?xp:0; }catch(e){ HUB.xp=0; }
 }
 function saveWallet(){
   try{ localStorage.setItem('gh_coins',String(HUB.coins|0)); }catch(e){}
   try{ localStorage.setItem('gh_stats',JSON.stringify(HUB.stats)); }catch(e){}
+  try{ localStorage.setItem('gh_owned',JSON.stringify(HUB.owned||[])); }catch(e){}
+  try{ localStorage.setItem('gh_sel',String(G.sel|0)); }catch(e){}
+  try{ localStorage.setItem('gh_xp',String(HUB.xp|0)); }catch(e){}
 }
 
 /* ---------------- small ui helpers ---------------- */
@@ -7477,6 +7537,56 @@ function pick(id,userTap){
   if(userTap && !m.play) toast('المود ده لسه بيتظبط — هنزّله أول ما يشتغل');
   if(userTap && m.play) try{ sfx('tick'); }catch(e){}
 }
+HUB.level=function(){ return 1+Math.floor((HUB.xp|0)/XP_PER); };
+HUB.addXp=function(n){
+  HUB.xp=(HUB.xp|0)+Math.max(0,n|0);
+  saveWallet(); paintXp();
+};
+function paintXp(){
+  const f=$('hubXpFill'), t=$('hubXpTx');
+  const lv=HUB.level(), into=(HUB.xp|0)%XP_PER;
+  if(f) f.style.width=Math.round(into/XP_PER*100)+'%';
+  if(t) t.textContent='لفل '+an(lv)+' · '+an(into)+'/'+an(XP_PER);
+}
+function ownsItem(id){ return (HUB.owned||[]).indexOf(id)>=0; }
+function paintShop(){
+  const g=$('hsGrid'), c=$('hsCoins');
+  if(c) c.textContent=an(HUB.coins|0);
+  if(!g) return;
+  g.innerHTML=SHOP_ITEMS.map(function(it){
+    const owned=ownsItem(it.id), eq=(G.sel|0)===it.sel;
+    const cls='hsItem'+(owned?' owned':' locked')+(eq?' equipped':'');
+    const label=eq?'مُلبس':(owned?'البسه':(it.price===0?'مجاني':an(it.price)+' 🪙'));
+    const col=['#8d8d8d','#c8a06a','#8a6fc0','#c2557a','#7a5aa8','#9c8b6a','#c9553f','#e8e2d2','#3f7fb5'][it.sel%9];
+    return '<div class="'+cls+'" data-id="'+it.id+'"><div class="dot" style="background:'+col+'"></div>'+
+           '<div class="nm">'+it.name+'</div>'+
+           (owned?'':'<div class="pr">'+an(it.price)+' كوين</div>')+
+           '<button data-buy="'+it.id+'">'+label+'</button></div>';
+  }).join('');
+  g.onclick=function(ev){
+    const b=ev.target.closest?ev.target.closest('button[data-buy]'):null;
+    if(!b) return;
+    buyOrWear(b.getAttribute('data-buy'));
+  };
+}
+function buyOrWear(id){
+  const it=SHOP_ITEMS.filter(function(x){return x.id===id;})[0];
+  if(!it) return;
+  if(ownsItem(it.id)){
+    G.sel=it.sel; saveWallet(); paintShop(); try{sfx('tick');}catch(e){}
+    toast('لبست '+it.name);
+    return;
+  }
+  if((HUB.coins|0)<it.price){ toast('محتاج '+an(it.price-(HUB.coins|0))+' كوين كمان'); return; }
+  HUB.coins-=it.price; HUB.owned.push(it.id); G.sel=it.sel;
+  saveWallet(); paintCoins(); paintShop();
+  try{ sfx('coin'); }catch(e){}
+  toast('اشتريت '+it.name);
+}
+function openShop(){ const o=$('hubShopOv'); if(o){ o.classList.add('on'); paintShop(); } }
+function closeShop(){ const o=$('hubShopOv'); if(o) o.classList.remove('on'); }
+window.HUB_SHOP={open:openShop,close:closeShop,buy:buyOrWear,paint:paintShop};
+
 function paintCoins(){
   if(HUB.el.coins) HUB.el.coins.textContent=an(HUB.coins|0);
   const r=$('hubStR'), w=$('hubStW');
@@ -7527,7 +7637,9 @@ function boot(){
   if(plus) plus.addEventListener('click',()=>{ HUB.players=Math.min(20,HUB.players+1); paintCount(); try{sfx('tick');}catch(_){} });
 
   const cb=$('hubCharBtn');
-  if(cb) cb.addEventListener('click',()=>{ hideLobby(); showSelect(); });
+  if(cb) cb.addEventListener('click',(ev)=>{ ev.stopImmediatePropagation(); openShop(); },true);
+  const sc=$('hsClose'); if(sc) sc.addEventListener('click',closeShop);
+  const so=$('hubShopOv'); if(so) so.addEventListener('click',(ev)=>{ if(ev.target===so) closeShop(); });
   const nb=$('hubNetBtn');
   if(nb) nb.addEventListener('click',()=>{
     const b=$('netBtn'); if(b) b.click();
@@ -7552,6 +7664,7 @@ function boot(){
     G.map='random';
   }
 
+  paintXp(); paintShop();
   showLobby();
   if(e.cd) e.cd.classList.remove('on');
 }
@@ -7880,6 +7993,7 @@ function finishRound(reason){
   if(win) HUB.stats.wins=(HUB.stats.wins|0)+1;
   HUB.stats.modes[R.mode.id]=(HUB.stats.modes[R.mode.id]|0)+1;
   saveWallet(); paintCoins();
+  if(HUB.addXp) HUB.addXp(20+Math.round(coins/10));
   if(HUB.netResult) HUB.netResult(win?(typeof profileName==='function'?profileName():'أنت'):'');
   const title= win?(R.mode.team?'فريقك كسب':'كسبت الروند'):(R.mode.team?'فريقك خسر':'خلصت الروند');
   const sub= R.mode.team

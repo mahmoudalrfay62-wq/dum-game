@@ -427,7 +427,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
   .mapPill{font-size:11px;padding:6px 11px}
 
 
-/* ===== v120 hub ===== */
+/* ===== v122 hub ===== */
 /* ============================================================
    v100 — the hub: lobby, mode rotation, results, in-round hud
    every rule here is additive; nothing above it is touched
@@ -627,7 +627,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
 #hubPassBtn{font-size:9.5px;font-weight:900;color:#ffcf8a;white-space:nowrap;flex:0 0 auto;margin-inline-start:6px}
 
 /* ---- shop ---- */
-#hubShopOv{position:absolute;inset:0;background:#0b0d12;display:none;align-items:center;justify-content:center;z-index:60}
+#hubShopOv{position:fixed;inset:0;background:#0b0d12;display:none;align-items:center;justify-content:center;z-index:200}
 #hubShopOv.on{display:flex}
 #hubShopCard{width:min(94%,560px);max-height:96%;padding:9px;background:linear-gradient(#fffaf0,var(--cream3));border:3px solid var(--edge);
   border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 18px 40px #0009}
@@ -651,7 +651,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
 .hsItem .av2 svg{display:block;width:100%;height:100%}
 .hsNote{font-size:10.5px;color:#5a5040;text-align:center}
 
-#hubPassOv{position:absolute;inset:0;background:#0b0d12;display:none;align-items:center;justify-content:center;z-index:60}
+#hubPassOv{position:fixed;inset:0;background:#0b0d12;display:none;align-items:center;justify-content:center;z-index:200}
 #hubPassOv.on{display:flex}
 #hubPassCard{width:min(94%,620px);max-height:93%;background:linear-gradient(#fffaf0,var(--cream3));border:3px solid var(--edge);
   border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 18px 40px #0009}
@@ -674,6 +674,14 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
 #hub .mcard{padding:4px}
 
 #hubStart{height:34px;min-height:34px;padding:0 12px;margin-top:0;margin-bottom:0;line-height:34px}
+
+/* nothing from the lobby may paint over a modal */
+#hubXp,#hubBar,#hubBody{position:relative;z-index:1}
+#hubShopOv.on,#hubPassOv.on{z-index:200}
+
+/* close buttons live on the cream modal card: white on cream was invisible */
+#hubShopCard .hbtn,#hubPassCard .hbtn{color:#4a3620;background:linear-gradient(#fffaf0,#f6e6c8);border:1.5px solid #d9bd8c;box-shadow:0 1px 0 #d9bd8c;padding:5px 12px;font-size:11px;border-radius:9px}
+#hubShopCard .hbtn:active,#hubPassCard .hbtn:active{transform:translateY(1px);box-shadow:none}
 
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23f2913d%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-size=%2719%27 font-family=%27Arial,sans-serif%27 font-weight=%27bold%27 text-anchor=%27middle%27 fill=%27%23fff%27%3ED%3C/text%3E%3C/svg%3E">
@@ -7183,7 +7191,7 @@ function micHookPeer(pc){
 
 
 
-/* ================= v120 hub ================= */
+/* ================= v122 hub ================= */
 /* ============================================================
    v100 — the arena kit
    everything the arena modes share: platforms, physics, camera, drawing.

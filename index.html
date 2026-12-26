@@ -427,7 +427,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
   .mapPill{font-size:11px;padding:6px 11px}
 
 
-/* ===== v124 hub ===== */
+/* ===== v125 hub ===== */
 /* ============================================================
    v100 — the hub: lobby, mode rotation, results, in-round hud
    every rule here is additive; nothing above it is touched
@@ -7214,7 +7214,7 @@ function micHookPeer(pc){
 
 
 
-/* ================= v124 hub ================= */
+/* ================= v125 hub ================= */
 /* ============================================================
    v100 — the arena kit
    everything the arena modes share: platforms, physics, camera, drawing.
@@ -7427,7 +7427,7 @@ function horizon(ctx,half,wallCol,apronTop){
   ctx.addPlat( w+0.5,0,t,len,0.94,0.30,col);
 }
 window.HUB_KIT={horizon:horizon,gemMesh:gemMesh,KIT:KIT,GRAV:KIT.GRAV,JUMP:KIT.JUMP,WALK:KIT.WALK,RUN:KIT.RUN,addPlat:addPlat,rebuild:rebuild,supportOf:supportOf,solidAt:solidAt,
-  step:step,playerDir:playerDir,draw:draw};
+  step:step,playerDir:playerDir,draw:draw,topAt:topAt};
 })();
 
 /* ============================================================
@@ -7899,6 +7899,33 @@ function newRound(mode){
     nextName:'', feedT:0
   };
 }
+/* ---- online spawn seats ----
+   in a room every player takes his own spot on a small ring around the mode's
+   own start point: the angle comes from his order in the room, turned by the
+   host seed, so every client works out the same layout with no extra message */
+function seatSpawn(){
+  const R=HUB.round, net=HUB.net;
+  if(!R||!R.chars||!R.chars.length||!net||!net.on) return;
+  const c=R.chars[0]; if(!c) return;
+  const seat=(HUB.netSeat?HUB.netSeat():0)||0;
+  const n=(HUB.netCount?HUB.netCount():1)||1;
+  if(n<2) return;            /* alone in the room: the mode's own spot is fine */
+  const seed=(HUB.netSeed==null?0:Math.abs(HUB.netSeed|0));
+  const spin=((seed%1000)/1000)*Math.PI*2;
+  const bx=c.x||0, bz=c.z||0;
+  const floor=(c.spawnY!==undefined?c.spawnY:(c.y||0));
+  const A=R.A;
+  const ang=spin+seat*(Math.PI*2/n);
+  const radii=[2.6,3.4,1.9,4.2];
+  let px=bx+Math.cos(ang)*2.6, pz=bz+Math.sin(ang)*2.6, done=false;
+  for(let i=0;i<radii.length&&!done;i++){
+    const x=bx+Math.cos(ang)*radii[i], z=bz+Math.sin(ang)*radii[i];
+    if(!A||!A.plats||KIT.topAt(A,x,z)<=floor+0.55){ px=x; pz=z; done=true; }
+  }
+  c.x=px; c.z=pz;
+  R.seat=seat; R.seatN=n;
+}
+
 HUB.startRound=function(id){
   if(HUB.netSeed==null) HUB.netSeed=(_RND()*1e9)|0;
   HUB.seedFor(HUB.netSeed);
@@ -7910,6 +7937,7 @@ HUB.startRound=function(id){
   hideLobby();
   if(HUB.el.over) HUB.el.over.classList.remove('on');
   if(m.kind==='hide') prepHide(m); else prepArena(m);
+  seatSpawn();
   const cd=HUB.el.cd;
   if(cd){
     cd.classList.add('on');
@@ -8477,6 +8505,10 @@ function setRoster(list){
   NET2.names=NET2.names||{};
   for(var q=0;q<list.length;q++) NET2.names[list[q].id]=list[q].name;
   NET2.players=list.map(function(p){ return {id:p.id,name:p.name,host:!!p.host}; });
+  /* my seat in the room: the server's list order is the same on every client,
+     so seat 0,1,2... gives each player his own spawn point */
+  NET2.seat=0;
+  for(var s2=0;s2<NET2.players.length;s2++){ if(NET2.players[s2].id===NET2.id){ NET2.seat=s2; break; } }
   /* build a body for every new player so a ghost is never a missing mesh */
   for(var i=0;i<list.length;i++){
     var p=list[i];
@@ -8509,7 +8541,7 @@ HUB.netAlive=function(){ return NET2.on && NET2.players.length>1; };
 HUB.netTick=function(dt){
   if(!NET2.on||!NET2.ws) return;
   var now=performance.now();
-  if(now-NET2.lastPos>125 && HUB.state==='round' && HUB.round && HUB.round.chars && HUB.round.chars[0]){
+  if(now-NET2.lastPos>125 && (HUB.state==='round'||HUB.state==='countdown') && HUB.round && HUB.round.chars && HUB.round.chars[0]){
     NET2.lastPos=now;
     var c=HUB.round.chars[0];
     try{ NET2.ws.send(JSON.stringify({t:'pos',x:+c.x.toFixed(2),y:+c.y.toFixed(2),z:+c.z.toFixed(2),ry:+(c.rotY||0).toFixed(2)})); }catch(e){}
@@ -8537,6 +8569,8 @@ HUB.netGhosts=function(){ return NET2.on?NET2.ghosts:null; };
 HUB.netSay=function(txt){ try{ if(NET2.ws) NET2.ws.send(JSON.stringify({t:'say',text:txt})); }catch(e){} };
 HUB.netMe=function(){ return NET2.name||''; };
 HUB.netId=function(){ return NET2.id||''; };
+HUB.netSeat=function(){ return NET2.seat||0; };
+HUB.netCount=function(){ return (NET2.players&&NET2.players.length)||1; };
 HUB.netConnect=connect; HUB.netHost=host; HUB.netLeave=leave; HUB.netPaint=paint;
 
 /* ---------- ui wiring ---------- */

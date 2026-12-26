@@ -427,17 +427,17 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
   .mapPill{font-size:11px;padding:6px 11px}
 
 
-/* ===== v123 hub ===== */
+/* ===== v124 hub ===== */
 /* ============================================================
    v100 — the hub: lobby, mode rotation, results, in-round hud
    every rule here is additive; nothing above it is touched
    ============================================================ */
 
 /* ---------- the lobby ---------- */
-#hub{position:absolute;inset:0;display:flex;flex-direction:column;gap:5px;padding:6px 8px;
+#hub{position:absolute;inset:0;display:flex;flex-direction:column;gap:3px;padding:8px 8px 5px;
   background:radial-gradient(120% 90% at 50% 0%,#2b3f57 0%,#141d29 62%,#0b1119 100%);
   color:#fff;font-family:inherit;z-index:6}
-#hubBar{flex:0 0 auto;display:flex;align-items:center;gap:6px;height:26px}
+#hubBar{flex:0 0 auto;display:flex;align-items:center;gap:6px;min-height:44px;height:auto;overflow:visible}
 #hubLogo{font-size:16px;font-weight:900;letter-spacing:.4px;color:#fff;
   text-shadow:0 2px 0 #0006,0 0 14px #ffb35e55;line-height:1}
 #hubLogo b{color:var(--orange);font-weight:900}
@@ -457,7 +457,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
 #hubBody{flex:1 1 auto;display:flex;gap:7px;min-height:0}
 #hubLeft{flex:0 0 168px;display:flex;flex-direction:column;gap:5px;min-height:0}
 
-#hubPick{flex:0 0 auto;min-height:0;background:linear-gradient(#fffaf0,var(--cream2));border:2px solid var(--edge);
+#hubPick{flex:1 1 auto;min-height:0;background:linear-gradient(#fffaf0,var(--cream2));border:2px solid var(--edge);
   border-radius:14px;box-shadow:0 4px 0 var(--edge);padding:7px 9px;color:var(--ink);overflow:hidden;
   display:flex;flex-direction:column;gap:2px}
 #hubPickIcon{line-height:0;color:var(--orange2)}
@@ -468,10 +468,10 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
 #hubPickMeta{margin-top:auto;font-size:9px;font-weight:800;color:var(--ink2);display:flex;gap:6px;flex-wrap:wrap}
 #hubPickMeta i{font-style:normal;background:#fffdf7;border:1.5px solid var(--line);border-radius:8px;padding:1px 6px}
 
-#hubCount{flex:0 0 auto;display:flex;align-items:center;gap:5px;background:var(--cream);border:2px solid var(--edge);
-  border-radius:12px;box-shadow:0 3px 0 var(--edge);padding:4px 7px;color:var(--ink)}
-#hubCount span{font-size:9.5px;font-weight:900;color:var(--ink2)}
-#hubCount b{font-size:14px;font-weight:900;min-width:22px;text-align:center}
+#hubCount{flex:0 0 auto;display:flex;align-items:center;gap:3px;background:var(--cream);border:2px solid var(--edge);
+  border-radius:12px;box-shadow:0 3px 0 var(--edge);padding:3px 5px;color:var(--ink)}
+#hubCount span{font-size:9px;font-weight:900;color:var(--ink2);flex:0 0 auto;white-space:nowrap}
+#hubCount b{font-size:14px;font-weight:900;min-width:16px;text-align:center}
 .hstep{width:24px;height:24px;font-size:15px;font-weight:900;line-height:1;padding:0;border-radius:8px;
   font-family:inherit;background:linear-gradient(#fffaf0,var(--cream3));border:2px solid var(--edge);
   box-shadow:0 2px 0 var(--edge);color:var(--ink);cursor:pointer}
@@ -589,9 +589,10 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
 
 /* your own numbers under the mode card */
 #hubStats{flex:0 0 auto;background:var(--cream);border:2px solid var(--edge);border-radius:12px;
-  box-shadow:0 3px 0 var(--edge);padding:5px 7px;color:var(--ink);display:flex;flex-direction:column;gap:2px}
+  box-shadow:0 3px 0 var(--edge);padding:3px 8px;color:var(--ink);display:flex;flex-direction:row;
+  align-items:center;justify-content:space-between;gap:8px}
 #hubStats .h{font-size:9px;font-weight:900;color:var(--ink2)}
-#hubStats .r{display:flex;justify-content:space-between;font-size:9.5px;font-weight:900}
+#hubStats .r{display:flex;align-items:center;gap:3px;font-size:9.5px;font-weight:900}
 #hubStats .r b{color:var(--orange2)}
 
 /* ---------- the online panel ---------- */
@@ -620,7 +621,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
 #hnCard .hnP b{font-size:8.5px;color:var(--orange2)}
 
 /* ---- xp bar ---- */
-#hubXp{display:flex;align-items:center;gap:8px;padding:2px 12px 0;height:16px;cursor:pointer}
+#hubXp{display:flex;align-items:center;gap:8px;padding:0 12px;height:15px;cursor:pointer}
 #hubXpBar{flex:1;height:6px;border-radius:6px;background:#ffffff1c;overflow:hidden;border:1px solid #ffffff26}
 #hubXpFill{display:block;height:100%;width:0%;background:linear-gradient(90deg,#f2913d,#ffd08a);transition:width .3s}
 #hubXpTx{font-size:9.5px;font-weight:900;color:#fff;opacity:.9;white-space:nowrap;flex:0 0 auto}
@@ -673,7 +674,7 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
 #hubStart{margin-top:2px;margin-bottom:0}
 #hub .mcard{padding:4px}
 
-#hubStart{height:34px;min-height:34px;padding:0 12px;margin-top:0;margin-bottom:0;line-height:34px}
+#hubStart{height:calc(46px / var(--s));min-height:calc(46px / var(--s));padding:0 14px;margin-top:0;margin-bottom:0;line-height:calc(46px / var(--s))}
 
 /* nothing from the lobby may paint over a modal */
 #hubXp,#hubBar,#hubBody{position:relative;z-index:1}
@@ -691,6 +692,18 @@ body.netOpen #micFix,body.netOpen #sndBtn{display:none !important}
 .hnRj{font-family:inherit;font-size:10px;font-weight:900;color:#3a2a12;background:linear-gradient(#ffe0a8,#f2b95e);border:1px solid #d09a45;border-radius:8px;padding:4px 10px}
 .hnRj.off{color:#8a7455;background:#f0e2c6;border-color:#d9bd8c}
 .hnRmt{font-size:10px;font-weight:800;color:#7a6444;text-align:center;padding:6px 0}
+
+/* every thumb target is at least 44 REAL pixels: the engine scales the whole
+   stage to fit the screen, so the css size is divided by that scale (--s) */
+:root{--s:1}
+#hubMinus,#hubPlus{min-width:calc(44px / var(--s));min-height:calc(44px / var(--s));font-size:20px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center}
+#hubShopOv .hbtn,#hubPassOv .hbtn{min-height:calc(44px / var(--s));min-width:calc(44px / var(--s))}
+#hubBar .hbtn{min-width:calc(44px / var(--s));min-height:calc(44px / var(--s))}
+
+/* the left column gives way before anything leaves the screen */
+#hubLeft{min-height:0;overflow:hidden}
+#hubPick{min-height:0;overflow:hidden}
+#hub .mcard{min-height:0}
 
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23f2913d%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-size=%2719%27 font-family=%27Arial,sans-serif%27 font-weight=%27bold%27 text-anchor=%27middle%27 fill=%27%23fff%27%3ED%3C/text%3E%3C/svg%3E">
@@ -7201,7 +7214,7 @@ function micHookPeer(pc){
 
 
 
-/* ================= v123 hub ================= */
+/* ================= v124 hub ================= */
 /* ============================================================
    v100 — the arena kit
    everything the arena modes share: platforms, physics, camera, drawing.
@@ -7404,9 +7417,9 @@ function gemMesh(){
 }
 /* a horizon for open floors: a wide darker apron plus a low wall, so the ground
    never just stops against the sky */
-function horizon(ctx,half,wallCol){
+function horizon(ctx,half,wallCol,apronTop){
   var A=ctx.A, w=half||15, H=w*5.5;
-  ctx.addPlat(0,0,H,H,0.34,-0.5,C('#2b303a'));
+  ctx.addPlat(0,0,H,H,(apronTop===undefined?0.34:apronTop),-0.5,C('#2b303a'));
   var col=wallCol||C('#3d6f9e'), t=0.9, len=w*2+2;
   ctx.addPlat(0,-w-0.5,len,t,0.94,0.30,col);
   ctx.addPlat(0, w+0.5,len,t,0.94,0.30,col);
@@ -7753,6 +7766,23 @@ function boot(){
   e.cd=$('hubCd'); e.cdMode=$('hubCdMode'); e.cdN=$('hubCdN'); e.cdS=$('hubCdS');
   e.over=$('hubOver'); e.toast=$('hubToast'); e.selBack=$('selBack');
   loadWallet(); buildGrid();
+  /* the stage is scaled to fit the screen: expose that scale so thumb targets can be
+     sized in real pixels (44 / scale) instead of css pixels */
+  const fitVar=()=>{
+    let sc=1;
+    try{
+      const g=$('game');
+      const m=g?getComputedStyle(g).transform:'none';
+      if(m&&m!=='none'){
+        const n=m.match(/matrix\(([^)]+)\)/);
+        if(n){ const p=n[1].split(','); sc=Math.hypot(parseFloat(p[0]),parseFloat(p[1]))||1; }
+      }
+    }catch(e){}
+    document.documentElement.style.setProperty('--s', sc.toFixed(4));
+  };
+  fitVar();
+  window.addEventListener('resize',fitVar);
+  let fitN=0; const fitIv=setInterval(()=>{ fitVar(); if(++fitN>12) clearInterval(fitIv); },400);
 
   if(e.start) e.start.addEventListener('click',()=>{
     const m=MODES.byId[HUB.mode];
@@ -7842,11 +7872,20 @@ HUB.an=an; HUB.toast=toast; window.__hubPick=pick;
 const KIT=window.HUB_KIT;
 HUB.kit=KIT;
 
+/* a seeded rng, so every client that gets the same seed builds the same arena */
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const _RND=Math.random; let _seeded=null;
+Math.random=function(){ return _seeded?_seeded():_RND(); };
+HUB.seedFor=function(n){ _seeded=mulberry32((n||0)>>>0); };
+HUB.pickMap=function(){ return rndPick(); };
+
 function rndPick(){
   const maps=MAPS.filter(m=>m.id!=='house'||true);
   return maps[(Math.random()*maps.length)|0].id;
 }
 function resolveMap(){
+  /* online: the host's map wins on every client */
+  if(HUB.netMap && MAPS.some(m=>m.id===HUB.netMap)) return HUB.netMap;
   const g=(typeof G!=='undefined'&&G.map)||'random';
   if(g==='random'||!MAPS.some(m=>m.id===g)) return rndPick();
   return g;
@@ -7861,6 +7900,8 @@ function newRound(mode){
   };
 }
 HUB.startRound=function(id){
+  if(HUB.netSeed==null) HUB.netSeed=(_RND()*1e9)|0;
+  HUB.seedFor(HUB.netSeed);
   const m=MODES.byId[id]||MODES.playable()[0];
   if(!m||!m.play){ toast('المود ده لسه مش جاهز'); return; }
   HUB.mode=id;
@@ -7883,7 +7924,7 @@ HUB.startRound=function(id){
         try{ sfx('tick'); }catch(e){}
         n--; setTimeout(step,650);
       }else{
-        HUB.el.cdN.textContent='يلا!';
+        HUB.el.cdN.textContent='ابدأ';   /* "يلا" breaks into dots at 64px on this font */
         HUB.el.cdN.classList.remove('pop'); void HUB.el.cdN.offsetWidth; HUB.el.cdN.classList.add('pop');
         setTimeout(()=>{ cd.classList.remove('on'); begin(m); },420);
       }
@@ -8398,18 +8439,33 @@ function onMsg(m){
     /* 'hide' just means a round is running; the real mode comes in the marked chat frame */
   }else if(m.t==='start'){
     closePanel();
-    if(!NET2.host){
-      var id=HUB.mode;
+    /* the marked frame above carries the map and the start time; this is only a fallback */
+    if(!NET2.host && !NET2.pendingStart && HUB.state!=='round'){
       HUB.toast('الروند بدأ');
-      HUB.startRound(id);
+      HUB.startRound(HUB.mode);
     }
   }else if(m.t==='result'){
     if(m.winner) HUB.feedPush('كسب الروند: <b>'+esc(m.winner)+'</b>');
   }else if(m.t==='system'){
     if(m.text && HUB.onMark && HUB.onMark(m.text)) return;
     if(m.text && m.text.indexOf('\u00a7mode:')>=0){
-      var mid=m.text.slice(m.text.indexOf('\u00a7mode:')+6).trim();
-      if(M.byId[mid]){ HUB.mode=mid; if(window.__hubPick) window.__hubPick(mid,false); }
+      var body=m.text.slice(m.text.indexOf('\u00a7mode:')+6).trim();
+      var parts=body.split('|'), mid=String(parts[0]||'').trim(), map=null, seed=null, at=0;
+      for(var q=1;q<parts.length;q++){
+        var kv=String(parts[q]).split(':');
+        if(kv[0]==='map') map=kv[1]||null;
+        else if(kv[0]==='seed') seed=parseInt(kv[1],10);
+        else if(kv[0]==='at') at=parseInt(kv[1],10)||0;
+      }
+      if(!M.byId[mid]) return;
+      HUB.mode=mid; HUB.netMap=map; HUB.netSeed=(seed!=null&&!isNaN(seed))?seed:null;
+      if(window.__hubPick) window.__hubPick(mid,false);
+      NET2.pendingStart=true;
+      var wait=Math.max(0, at? (at-Date.now()) : 0);
+      setTimeout(function(){
+        if(HUB.state!=='round' && HUB.startRound) HUB.startRound(mid);
+        NET2.pendingStart=false;
+      }, wait);
       return;
     }
     if(m.text) HUB.feedPush(esc(m.text));
@@ -8436,14 +8492,17 @@ function setRoster(list){
 HUB.netStart=function(){
   if(!NET2.on||!NET2.host) return false;
   closePanel();
-  /* the server only knows lobby/hide/seek/over, so the game mode rides in a chat frame
-     with a marker the client hides from the feed */
+  /* the map, the seed and the start time travel with the mode, so every client
+     builds the same arena and starts the same round at the same moment */
+  var map=(HUB.pickMap?HUB.pickMap():'');
+  var seed=(Math.random()*1e9)|0;
+  var at=Date.now()+900;
+  HUB.netMap=map; HUB.netSeed=seed;
   try{ NET2.ws.send(JSON.stringify({t:'mode',mode:'hide'})); }catch(e){}
-  try{ NET2.ws.send(JSON.stringify({t:'say',text:'\u00a7mode:'+HUB.mode})); }catch(e){}
+  try{ NET2.ws.send(JSON.stringify({t:'say',text:'\u00a7mode:'+HUB.mode+'|map:'+map+'|seed:'+seed+'|at:'+at})); }catch(e){}
   try{ if(HUB.netExtraStart) HUB.netExtraStart(); }catch(e){}
   try{ NET2.ws.send(JSON.stringify({t:'start'})); }catch(e){}
-  /* the host's own screen has to start too: the server's start frame is for everybody else */
-  try{ if(HUB.state!=='round' && HUB.startRound) HUB.startRound(HUB.mode); }catch(e){}
+  setTimeout(function(){ try{ if(HUB.state!=='round' && HUB.startRound) HUB.startRound(HUB.mode); }catch(e){} }, 900);
   return true;
 };
 HUB.netAlive=function(){ return NET2.on && NET2.players.length>1; };
@@ -9219,7 +9278,7 @@ M.add({
   limit:100, hazard:'lava', arena:17, sky:[0.20,0.08,0.07], fog:0.20,
   desc:'الحمم بتعلى شوية بشوية. اقفز من جزيرة لجزيرة وكن آخر واحد فوق.',
   build:function(A,ctx){
-    if(K.horizon) K.horizon(ctx,15,C('#4a3f3c'));
+    if(K.horizon) K.horizon(ctx,15,C('#4a3f3c'),-1.95);   /* the apron sits under the lava, not over it */
     A.lavaY=-1.05; A.lavaMax=1.40; A.riseDelay=4; A.riseRate=0.030; A.hazard='lava';
     var rock=C('#6a6270'), rock2=C('#7a7280'), cap=C('#9aa3b2'), cap2=C('#8a93a2');
     var isl=[];
@@ -9238,11 +9297,17 @@ M.add({
     A.capMesh=cb.build();
     /* the lava sea */
     var lb=new Builder();
-    lb.box(0,0,0,A.A*2.3,0.8,A.A*2.3,C('#ff5a1e'));
+    lb.box(0,0,0,A.A*2.3,0.8,A.A*2.3,C('#ff5a12'));
     A.lavaMesh=lb.build();
+    /* a hot glowing skin on the lava surface: this is what makes it read as lava */
+    var sb=new Builder();
+    sb.box(0,0,0,A.A*2.3,0.06,A.A*2.3,C('#ffb347'));
+    A.skinMesh=sb.build();
     A.extra=function(){
       var s=Math.sin(performance.now()*0.0017)*0.5+0.5;
-      flat(A.lavaMesh,m4s(0,A.lavaY-0.4,0,1,1,1),[1.0,0.42+s*0.30,0.10]);
+      flat(A.lavaMesh,m4s(0,A.lavaY-0.4,0,1,1,1),[1.0,0.30+s*0.16,0.06]);
+      bindMesh(boxBuf);
+      flat(A.skinMesh,m4s(0,A.lavaY-0.01,0,1,1,1),[1.0,0.44+s*0.22,0.10+s*0.10]);
       bindMesh(boxBuf);
       flat(A.capMesh,WORLD_M);
       bindMesh(boxBuf);
